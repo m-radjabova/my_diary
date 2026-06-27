@@ -346,7 +346,8 @@ export default function Home() {
             ) : (
               <Link
                 to="/user/access"
-                className="rounded-full bg-slate-950 px-4 py-2 text-sm font-bold text-white shadow-lg transition hover:bg-slate-800 sm:px-5 sm:py-2.5"
+                style={{color: "white"}}
+                className="rounded-full bg-slate-950 px-4 py-2 text-sm font-bold shadow-lg transition hover:bg-slate-800 sm:px-5 sm:py-2.5"
               >
                 {t("home.signIn")}
               </Link>
