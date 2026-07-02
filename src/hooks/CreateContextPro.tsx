@@ -1,40 +1,23 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, type Dispatch, type ReactNode } from "react";
+import { useEffect, useMemo, useReducer, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
+import { clearStoredAuth, getMe, getStoredAccessToken, logoutUser, persistTokens } from "../api/auth";
 import { MyContext } from "../context/MyContext";
-import { clearStoredAuth, getMe, getStoredAccessToken, logoutUser, normalizeUser, persistTokens } from "../api/auth";
-import type { LoginResponse, User } from "../types/types";
+import type { AuthResponse, User } from "../types/types";
 
-export interface TypeState {
-  user: User | null;
-  isLoading: boolean;
-}
+type Action =
+  | { type: "SET_USER"; payload: User | null }
+  | { type: "SET_LOADING"; payload: boolean }
+  | { type: "SET_LOGGING_OUT"; payload: boolean };
 
-export interface ContextType {
-  state: TypeState;
-  dispatch: Dispatch<Action>;
-  login: (tokens: LoginResponse, user: User) => void;
-  logout: () => Promise<void>;
-  refreshUser: () => Promise<void>;
-}
-
-type SetUserAction = { type: "SET_USER"; payload: User | null };
-type UpdateUserAction = { type: "UPDATE_USER"; payload: Partial<User> };
-type LogoutAction = { type: "LOGOUT" };
-type SetLoadingAction = { type: "SET_LOADING"; payload: boolean };
-
-type Action = SetUserAction | UpdateUserAction | LogoutAction | SetLoadingAction;
-
-function reducer(state: TypeState, action: Action): TypeState {
+function reducer(state: { user: User | null; isLoading: boolean; isLoggingOut: boolean }, action: Action) {
   switch (action.type) {
     case "SET_USER":
       return { ...state, user: action.payload };
-    case "UPDATE_USER":
-      return state.user ? { ...state, user: { ...state.user, ...action.payload } } : state;
-    case "LOGOUT":
-      return { ...state, user: null };
     case "SET_LOADING":
       return { ...state, isLoading: action.payload };
+    case "SET_LOGGING_OUT":
+      return { ...state, isLoggingOut: action.payload };
     default:
       return state;
   }
@@ -43,81 +26,71 @@ function reducer(state: TypeState, action: Action): TypeState {
 function CreateContextPro({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const authRequestIdRef = useRef(0);
   const [state, dispatch] = useReducer(reducer, {
     user: null,
     isLoading: true,
+    isLoggingOut: false,
   });
 
-  const refreshUser = useCallback(async () => {
-    const requestId = ++authRequestIdRef.current;
-
+  async function refreshUser() {
     if (!getStoredAccessToken()) {
-      queryClient.clear();
-      if (requestId === authRequestIdRef.current) {
-        dispatch({ type: "SET_USER", payload: null });
-        dispatch({ type: "SET_LOADING", payload: false });
-      }
+      dispatch({ type: "SET_USER", payload: null });
+      dispatch({ type: "SET_LOADING", payload: false });
       return;
     }
 
     dispatch({ type: "SET_LOADING", payload: true });
-
     try {
-      const me = await getMe();
-      if (requestId === authRequestIdRef.current) {
-        dispatch({ type: "SET_USER", payload: normalizeUser(me) });
-      }
+      const user = await getMe();
+      dispatch({ type: "SET_USER", payload: user });
     } catch {
-      if (requestId === authRequestIdRef.current) {
-        clearStoredAuth();
-        queryClient.clear();
-        dispatch({ type: "SET_USER", payload: null });
-      }
+      clearStoredAuth();
+      dispatch({ type: "SET_USER", payload: null });
     } finally {
-      if (requestId === authRequestIdRef.current) {
-        dispatch({ type: "SET_LOADING", payload: false });
-      }
+      dispatch({ type: "SET_LOADING", payload: false });
     }
-  }, [queryClient]);
+  }
 
   useEffect(() => {
     refreshUser();
-  }, [refreshUser]);
+  }, []);
 
-  const login = useCallback((tokens: LoginResponse, user: User) => {
-    authRequestIdRef.current += 1;
-    persistTokens(tokens);
-    queryClient.clear();
-    dispatch({ type: "SET_USER", payload: normalizeUser(user) });
+  function login(payload: AuthResponse) {
+    persistTokens(payload);
+    dispatch({ type: "SET_USER", payload: payload.user });
     dispatch({ type: "SET_LOADING", payload: false });
-  }, [queryClient]);
+    queryClient.clear();
+    navigate("/dashboard", { replace: true });
+  }
 
-  const logout = useCallback(async () => {
-    authRequestIdRef.current += 1;
-    const redirectTo = state.user?.role === "user" ? "/" : "/";
-
+  async function logout() {
+    dispatch({ type: "SET_LOGGING_OUT", payload: true });
     try {
       await logoutUser();
     } catch {
-      // Local logout should still complete even if backend logout fails.
+      // Local cleanup still proceeds.
     } finally {
       clearStoredAuth();
       queryClient.clear();
-      dispatch({ type: "LOGOUT" });
-      navigate(redirectTo, { replace: true });
+      dispatch({ type: "SET_USER", payload: null });
+      dispatch({ type: "SET_LOGGING_OUT", payload: false });
+      navigate("/auth", { replace: true });
     }
-  }, [navigate, queryClient, state.user?.role]);
+  }
 
-  const value = useMemo<ContextType>(
+  function setUser(user: User | null) {
+    dispatch({ type: "SET_USER", payload: user });
+  }
+
+  const value = useMemo(
     () => ({
       state,
-      dispatch,
       login,
       logout,
       refreshUser,
+      setUser,
     }),
-    [state, login, logout, refreshUser],
+    [state],
   );
 
   return <MyContext.Provider value={value}>{children}</MyContext.Provider>;

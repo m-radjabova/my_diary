@@ -1,29 +1,18 @@
 import { Navigate } from "react-router-dom";
 import useContextPro from "../hooks/useContextPro";
-import type { UserRole } from "../types/types";
-import { getDefaultRouteForRole, hasAnyRole } from "../utils/roles";
+import IsLoading from "./IsLoading";
 
-interface Props {
-  role: UserRole | UserRole[];
-  children: React.ReactNode;
-}
-function ProtectedRoute({ role, children }: Props) {
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const {
     state: { user, isLoading },
   } = useContextPro();
 
-  const allowedRoles = Array.isArray(role) ? role : [role];
-
   if (isLoading) {
-    return null;
+    return <IsLoading />;
   }
 
-  if (!user || !user.role) {
-    return <Navigate to={allowedRoles.length === 1 && allowedRoles[0] === "user" ? "/user/access" : "/login"} replace />;
-  }
-
-  if (!hasAnyRole(user, allowedRoles)) {
-    return <Navigate to={getDefaultRouteForRole(user)} replace />;
+  if (!user) {
+    return <Navigate to="/auth" replace />;
   }
 
   return children;

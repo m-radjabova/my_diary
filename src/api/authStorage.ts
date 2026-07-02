@@ -1,9 +1,9 @@
-import type { LoginResponse } from "../types/types";
+import type { AuthResponse } from "../types/types";
 
-export const ACCESS_TOKEN_KEY = "barber-shop-access-token";
-export const REFRESH_TOKEN_KEY = "barber-shop-refresh-token";
+export const ACCESS_TOKEN_KEY = "my-dorama-diary-access-token";
+export const REFRESH_TOKEN_KEY = "my-dorama-diary-refresh-token";
 
-export function persistTokens(tokens: LoginResponse) {
+export function persistTokens(tokens: AuthResponse) {
   localStorage.setItem(ACCESS_TOKEN_KEY, tokens.access_token);
   if (tokens.refresh_token) {
     localStorage.setItem(REFRESH_TOKEN_KEY, tokens.refresh_token);
