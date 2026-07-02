@@ -2,7 +2,9 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { FiLogOut, FiMenu, FiPlus, FiSearch, FiX, FiHome, FiUser, FiBarChart2, FiHeart } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import type { User } from "../../types/types";
+import LanguageSwitcher from "../LanguageSwitcher";
 import ThemeToggle from "../ThemeToggle";
 
 interface DashboardHeaderProps {
@@ -15,19 +17,6 @@ interface DashboardHeaderProps {
   onPrimaryAction?: () => void;
 }
 
-const navItems = [
-  { label: "Home", href: "/dashboard", icon: FiHome },
-  { label: "Profile", href: "/profile", icon: FiUser },
-  { label: "Statistics", href: "/dashboard", icon: FiBarChart2 },
-  { label: "Favorites", href: "/favorites", icon: FiHeart },
-];
-
-const mobileTabItems = [
-  { label: "Home", href: "/dashboard", icon: FiHome },
-  { label: "Favorites", href: "/favorites", icon: FiHeart },
-  { label: "Profile", href: "/profile", icon: FiUser },
-];
-
 function DashboardHeader({
   user,
   search = "",
@@ -37,10 +26,21 @@ function DashboardHeader({
   favoriteCount = 0,
   onPrimaryAction,
 }: DashboardHeaderProps) {
+  const { t } = useTranslation();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const navItems = [
+    { label: t("nav.home"), href: "/dashboard", icon: FiHome, key: "home" },
+    { label: t("nav.profile"), href: "/profile", icon: FiUser, key: "profile" },
+    { label: t("nav.statistics"), href: "/dashboard", icon: FiBarChart2, key: "statistics" },
+    { label: t("nav.favorites"), href: "/favorites", icon: FiHeart, key: "favorites" },
+  ];
+  const mobileTabItems = [
+    { label: t("nav.home"), href: "/dashboard", icon: FiHome, key: "home" },
+    { label: t("nav.favorites"), href: "/favorites", icon: FiHeart, key: "favorites" },
+    { label: t("nav.profile"), href: "/profile", icon: FiUser, key: "profile" },
+  ];
   const isActive = (href: string) => {
     const [pathname, searchPart = ""] = href.split("?");
     return location.pathname === pathname && location.search === (searchPart ? `?${searchPart}` : "");
@@ -58,7 +58,7 @@ function DashboardHeader({
              <Link to="/dashboard" className="group flex min-w-0 shrink items-center gap-1.5 sm:gap-2">
                <motion.img
                  src="/cinema.png"
-                 alt="KDrama Diary"
+                 alt="Drama Diary"
                  whileHover={{ scale: 1.05 }}
                  className="h-8 w-auto shrink-0 object-contain drop-shadow-[0_0_12px_rgba(167,139,250,0.2)] sm:h-9"
                />
@@ -66,7 +66,7 @@ function DashboardHeader({
                  whileHover={{ scale: 1.02 }}
                  className="theme-text truncate text-[1.2rem] font-semibold leading-none tracking-tight transition-colors duration-300 group-hover:text-violet-500 sm:text-[2rem]"
                >
-                 KDrama
+                 Drama
                </motion.span>
                <span className="theme-text hidden items-end gap-1 transition-colors duration-300 group-hover:text-violet-500 sm:flex">
                  <motion.span
@@ -105,7 +105,7 @@ function DashboardHeader({
                     )}
                     <span className="inline-flex items-center gap-2">
                       {item.label}
-                      {item.label === "Favorites" && favoriteCount > 0 ? (
+                      {item.key === "favorites" && favoriteCount > 0 ? (
                         <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-rose-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-rose-200">
                           {favoriteCount}
                         </span>
@@ -117,38 +117,13 @@ function DashboardHeader({
             </nav>
           </div>
 
-          {/* ---- Desktop Search ---- */}
-          {onSearchChange ? (
-            <label className={`group hidden min-w-[220px] items-center gap-2.5 rounded-full border px-4 py-2.5 transition-all duration-300 lg:flex lg:min-w-[260px] xl:min-w-[300px] ${
-              isSearchFocused
-                ? "border-violet-400/50 bg-violet-500/[0.08] shadow-[0_0_30px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(139,92,246,0.1)]"
-                : "theme-soft shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
-            }`}>
-              <FiSearch className={`shrink-0 text-sm transition-colors duration-300 ${isSearchFocused ? "text-violet-500" : "text-[var(--text-muted)]"}`} />
-              <input
-                value={search}
-                onChange={(event) => onSearchChange(event.target.value)}
-                placeholder="Search dramas..."
-                onFocus={() => setIsSearchFocused(true)}
-                onBlur={() => setIsSearchFocused(false)}
-                className="theme-text w-full bg-transparent text-sm placeholder-[var(--text-subtle)] outline-none transition-all duration-300"
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => onSearchChange("")}
-                  className="theme-text-subtle shrink-0 rounded-full p-0.5 transition-colors hover:text-[var(--text-primary)]"
-                >
-                  <FiX className="text-xs" />
-                </button>
-              )}
-            </label>
-          ) : null}
-
           {/* ---- Avatar + Logout + Mobile toggle ---- */}
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <div className="hidden md:block">
               <ThemeToggle />
+            </div>
+            <div className="hidden md:block">
+              <LanguageSwitcher compact />
             </div>
 
             {onSearchChange ? (
@@ -198,7 +173,7 @@ function DashboardHeader({
               ) : (
                 <FiLogOut className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               )}
-              <span>{isLogoutSubmitting ? "Logging out..." : "Logout"}</span>
+              <span>{isLogoutSubmitting ? t("nav.loggingOut") : t("nav.logout")}</span>
             </button>
 
             <motion.button
@@ -238,7 +213,7 @@ function DashboardHeader({
               <input
                 value={search}
                 onChange={(event) => onSearchChange(event.target.value)}
-                placeholder="Search dramas..."
+                placeholder={t("common.searchDoramas")}
                 className="theme-text w-full bg-transparent text-sm placeholder-[var(--text-subtle)] outline-none"
               />
             </label>
@@ -284,7 +259,7 @@ function DashboardHeader({
                         <Icon className="w-4 h-4" />
                         <span className="inline-flex items-center gap-2">
                           {item.label}
-                          {item.label === "Favorites" && favoriteCount > 0 ? (
+                          {item.key === "favorites" && favoriteCount > 0 ? (
                             <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-rose-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-rose-200">
                               {favoriteCount}
                             </span>
@@ -302,6 +277,10 @@ function DashboardHeader({
                 })}
 
                 <div className="px-2 pb-1 pt-3">
+                  <LanguageSwitcher compact />
+                </div>
+
+                <div className="px-2 pb-1 pt-3">
                   <ThemeToggle />
                 </div>
 
@@ -317,7 +296,7 @@ function DashboardHeader({
                       <input
                         value={search}
                         onChange={(event) => onSearchChange(event.target.value)}
-                        placeholder="Search dramas..."
+                        placeholder={t("common.searchDoramas")}
                         className="theme-text w-full bg-transparent text-sm placeholder-[var(--text-subtle)] outline-none"
                       />
                     </label>
@@ -341,7 +320,7 @@ function DashboardHeader({
                     ) : (
                       <FiLogOut />
                     )}
-                    {isLogoutSubmitting ? "Logging out..." : "Logout"}
+                    {isLogoutSubmitting ? t("nav.loggingOut") : t("nav.logout")}
                   </button>
                 </motion.div>
               </div>
@@ -368,7 +347,7 @@ function DashboardHeader({
               >
                 <div className="relative">
                   <Icon className={`h-5 w-5 ${active ? "text-violet-600" : ""}`} />
-                  {item.label === "Favorites" && favoriteCount > 0 ? (
+                  {item.key === "favorites" && favoriteCount > 0 ? (
                     <span className="absolute -right-2 -top-2 inline-flex min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold text-white">
                       {favoriteCount > 9 ? "9+" : favoriteCount}
                     </span>
@@ -388,7 +367,7 @@ function DashboardHeader({
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-500 text-white shadow-[0_10px_24px_rgba(139,92,246,0.35)]">
                 <FiPlus className="h-5 w-5" />
               </span>
-              <span>Add</span>
+              <span>{t("common.add")}</span>
             </button>
           ) : null}
 
@@ -402,7 +381,7 @@ function DashboardHeader({
             }`}
           >
             <FiMenu className={`h-5 w-5 ${mobileMenuOpen ? "text-violet-600" : ""}`} />
-            <span>More</span>
+            <span>{t("nav.more")}</span>
           </button>
         </div>
       </nav>

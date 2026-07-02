@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Drawer from "@mui/material/Drawer";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { 
   FiX, 
   FiSave, 
@@ -19,7 +20,7 @@ import {
   FiClock
 } from "react-icons/fi";
 import type { DoramaPayload, DoramaStatus } from "../../types/types";
-import { STATUS_META, STATUS_OPTIONS } from "./dashboardUtils";
+import { STATUS_OPTIONS, getStatusLabel } from "./dashboardUtils";
 
 interface DoramaFormPanelProps {
   open: boolean;
@@ -55,6 +56,7 @@ function DoramaFormPanel({
   onPosterFileChange,
   onSubmit,
 }: DoramaFormPanelProps) {
+  const { t } = useTranslation();
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const uploadPreviewUrl = useMemo(() => (posterFile ? URL.createObjectURL(posterFile) : null), [posterFile]);
 
@@ -115,24 +117,25 @@ function DoramaFormPanel({
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/20 bg-violet-500/10 px-3 py-1 text-xs font-semibold text-violet-300">
                     <FiEdit3 className="w-3 h-3" />
-                    {isEditing ? "Edit" : "New"}
+                    {isEditing ? t("form.editMode") : t("form.newMode")}
                   </span>
                   <span className="theme-text-muted text-xs">•</span>
-                  <span className="theme-text-muted text-xs">Dorama Editor</span>
+                  <span className="theme-text-muted text-xs">{t("form.doramaEditor")}</span>
                 </div>
                 <h2 className="theme-text text-xl font-bold sm:text-2xl">
                   {isEditing ? (
                     <>
-                      Editing <span className="text-violet-400">{form.title || "Dorama"}</span>
+                      {t("form.editing", { title: form.title || t("dashboard.doramaFallback") }).replace(form.title || t("dashboard.doramaFallback"), "")}
+                      <span className="text-violet-400">{form.title || t("dashboard.doramaFallback")}</span>
                     </>
                   ) : (
-                    "Create New Dorama"
+                    t("form.createNewDorama")
                   )}
                 </h2>
                 <p className="theme-text-muted text-sm">
                   {isEditing 
-                    ? "Update your dorama details and keep your collection current"
-                    : "Add a new dorama to your collection"
+                    ? t("form.editSubtitle")
+                    : t("form.createSubtitle")
                   }
                 </p>
               </div>
@@ -168,12 +171,12 @@ function DoramaFormPanel({
             >
               <div className="theme-text-secondary flex items-center gap-2 text-sm font-semibold">
                 <FiInfo className="w-4 h-4 text-violet-400" />
-                Basic Information
+                {t("form.basicInformation")}
               </div>
 
               <label className="block space-y-2">
                 <span className="theme-text-secondary text-sm font-medium">
-                  Title <span className="text-rose-400">*</span>
+                  {t("common.title")} <span className="text-rose-400">*</span>
                 </span>
                 <input
                   value={form.title}
@@ -181,7 +184,7 @@ function DoramaFormPanel({
                   onFocus={() => setFocusedField("title")}
                   onBlur={() => setFocusedField(null)}
                   className={`${fieldClassName} ${focusedField === "title" ? "border-violet-400/50 shadow-lg shadow-violet-500/10" : ""}`}
-                  placeholder="Enter dorama title..."
+                  placeholder={t("form.enterTitle")}
                   required
                   disabled={isSubmitting}
                 />
@@ -189,7 +192,7 @@ function DoramaFormPanel({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block space-y-2">
-                  <span className="theme-text-secondary text-sm font-medium">Status</span>
+                  <span className="theme-text-secondary text-sm font-medium">{t("common.status")}</span>
                   <div className="relative">
                     <select
                       value={form.status}
@@ -199,7 +202,7 @@ function DoramaFormPanel({
                     >
                       {STATUS_OPTIONS.map((status) => (
                         <option key={status} value={status} className="bg-white text-slate-900">
-                          {STATUS_META[status].label}
+                          {getStatusLabel(status, t)}
                         </option>
                       ))}
                     </select>
@@ -210,7 +213,7 @@ function DoramaFormPanel({
                 </label>
 
                 <label className="block space-y-2">
-                  <span className="theme-text-secondary text-sm font-medium">Watched Count</span>
+                  <span className="theme-text-secondary text-sm font-medium">{t("common.watchedCount")}</span>
                   <div className="relative">
                     <FiEye className="theme-text-subtle absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
@@ -219,14 +222,14 @@ function DoramaFormPanel({
                       value={form.watched_count ?? ""}
                       onChange={(event) => onChange("watched_count", event.target.value ? Number(event.target.value) : undefined)}
                       className={`${fieldClassName} pl-10`}
-                      placeholder="Optional"
+                      placeholder={t("common.optional")}
                       disabled={isSubmitting}
                     />
                   </div>
                 </label>
 
                 <label className="block space-y-2">
-                  <span className="theme-text-secondary text-sm font-medium">Year</span>
+                  <span className="theme-text-secondary text-sm font-medium">{t("common.year")}</span>
                   <div className="relative">
                     <FiCalendar className="theme-text-subtle absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
@@ -236,14 +239,14 @@ function DoramaFormPanel({
                       value={form.year ?? ""}
                       onChange={(event) => onChange("year", event.target.value ? Number(event.target.value) : null)}
                       className={`${fieldClassName} pl-10`}
-                      placeholder="2024"
+                      placeholder={t("form.yearPlaceholder")}
                       disabled={isSubmitting}
                     />
                   </div>
                 </label>
 
                 <label className="block space-y-2">
-                  <span className="theme-text-secondary text-sm font-medium">Rating</span>
+                  <span className="theme-text-secondary text-sm font-medium">{t("common.rating")}</span>
                   <div className="relative">
                     <FiStar className="absolute left-3 top-1/2 -translate-y-1/2 text-amber-400" />
                     <input
@@ -254,7 +257,7 @@ function DoramaFormPanel({
                       value={form.rating ?? ""}
                       onChange={(event) => onChange("rating", event.target.value ? Number(event.target.value) : null)}
                       className={`${fieldClassName} pl-10`}
-                      placeholder="0.0 - 10.0"
+                      placeholder={t("form.ratingPlaceholder")}
                       disabled={isSubmitting}
                     />
                   </div>
@@ -271,7 +274,7 @@ function DoramaFormPanel({
             >
               <div className="theme-text-secondary flex items-center gap-2 text-sm font-semibold">
                 <FiImage className="w-4 h-4 text-violet-400" />
-                Poster
+                {t("form.poster")}
               </div>
 
               <div className="flex flex-wrap gap-2">
@@ -288,7 +291,7 @@ function DoramaFormPanel({
                   }`}
                 >
                   <FiLink className="w-4 h-4" />
-                  URL
+                  {t("form.posterLink")}
                 </motion.button>
                 <motion.button
                   whileHover={{ scale: 1.02 }}
@@ -303,7 +306,7 @@ function DoramaFormPanel({
                   }`}
                 >
                   <FiUpload className="w-4 h-4" />
-                  Upload
+                  {t("form.uploadPoster")}
                 </motion.button>
               </div>
 
@@ -317,12 +320,12 @@ function DoramaFormPanel({
                     className="space-y-3"
                   >
                     <label className="block space-y-2">
-                      <span className="theme-text-secondary text-sm font-medium">Poster URL</span>
+                      <span className="theme-text-secondary text-sm font-medium">{t("form.posterLink")}</span>
                       <input
                         value={form.poster_url ?? ""}
                         onChange={(event) => onChange("poster_url", event.target.value)}
                         className={fieldClassName}
-                        placeholder="https://example.com/poster.jpg"
+                        placeholder={t("form.posterUrlPlaceholder")}
                         disabled={isSubmitting}
                       />
                     </label>
@@ -340,9 +343,9 @@ function DoramaFormPanel({
                         <div className="rounded-full bg-violet-500/20 p-4 group-hover:scale-110 transition-transform duration-300">
                           <FiUpload className="w-6 h-6 text-violet-400" />
                         </div>
-                        <span className="theme-text text-sm font-semibold">Click to upload poster</span>
+                        <span className="theme-text text-sm font-semibold">{t("form.uploadPosterHint")}</span>
                         <span className="theme-text-muted text-sm">
-                          {posterFile ? posterFile.name : "PNG, JPG or WEBP (max 5MB)"}
+                          {posterFile ? posterFile.name : t("form.uploadPosterFormats")}
                         </span>
                       </div>
                       <input
@@ -366,7 +369,7 @@ function DoramaFormPanel({
                       className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-400/20 bg-rose-500/10 px-4 py-2.5 text-sm font-medium text-rose-300 transition-all duration-300 hover:border-rose-400/40 hover:bg-rose-500/20 sm:w-auto"
                       >
                         <FiTrash2 className="w-4 h-4" />
-                        Remove file
+                        {t("form.removeFile")}
                       </motion.button>
                     )}
                   </motion.div>
@@ -380,14 +383,14 @@ function DoramaFormPanel({
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     src={previewUrl} 
-                    alt="Poster preview" 
+                    alt={t("form.posterPreviewAlt")}
                     className="aspect-[0.7] w-full object-cover"
                   />
                 ) : (
                   <div className="theme-panel-strong flex aspect-[0.7] flex-col items-center justify-center p-6 text-center">
                     <FiImage className="theme-text-subtle mb-3 h-12 w-12" />
-                    <p className="theme-text-muted text-sm">Poster preview will appear here</p>
-                    <p className="theme-text-subtle mt-1 text-xs">Add a poster URL or upload an image</p>
+                    <p className="theme-text-muted text-sm">{t("form.posterPreviewTitle")}</p>
+                    <p className="theme-text-subtle mt-1 text-xs">{t("form.posterPreviewHint")}</p>
                   </div>
                 )}
               </div>
@@ -401,25 +404,25 @@ function DoramaFormPanel({
               className="space-y-4"
             >
               <label className="block space-y-2">
-                <span className="theme-text-secondary text-sm font-medium">Description</span>
+                <span className="theme-text-secondary text-sm font-medium">{t("common.description")}</span>
                 <textarea
                   rows={3}
                   value={form.description ?? ""}
                   onChange={(event) => onChange("description", event.target.value)}
                   className={fieldClassName}
-                  placeholder="Write a short synopsis or description..."
+                  placeholder={t("form.descriptionPlaceholder")}
                   disabled={isSubmitting}
                 />
               </label>
 
               <label className="block space-y-2">
-                <span className="theme-text-secondary text-sm font-medium">Personal Note / Review</span>
+                <span className="theme-text-secondary text-sm font-medium">{t("form.personalReview")}</span>
                 <textarea
                   rows={4}
                   value={form.note ?? ""}
                   onChange={(event) => onChange("note", event.target.value)}
                   className={fieldClassName}
-                  placeholder="Share your thoughts, feelings, and review..."
+                  placeholder={t("form.reviewPlaceholder")}
                   disabled={isSubmitting}
                 />
               </label>
@@ -458,7 +461,7 @@ function DoramaFormPanel({
                 disabled={isSubmitting}
                 className="theme-soft theme-text-secondary w-full rounded-xl border px-5 py-2.5 text-sm font-semibold transition-all duration-300 hover:border-white/20 hover:bg-white/10 hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
               >
-                Cancel
+                {t("common.cancel")}
               </motion.button>
               <motion.button
                 whileHover={{ scale: 1.02 }}
@@ -477,7 +480,7 @@ function DoramaFormPanel({
                 ) : (
                   <>
                     <FiSave className="w-4 h-4" />
-                    {isEditing ? "Save Changes" : "Create Dorama"}
+                    {isEditing ? t("form.saveChanges") : t("form.createDorama")}
                   </>
                 )}
               </motion.button>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { 
   FiArrowRight, 
   FiCheckCircle, 
@@ -12,17 +13,19 @@ import {
   FiEye,
   FiEyeOff,
   FiShield,
-  FiHeart,
-  FiBookOpen,
-  FiTrendingUp
+  FiBookOpen
 } from "react-icons/fi";
 import { getErrorMessage, loginUser, registerUser } from "../../api/auth";
 import DecorativeSymbols, { type DecorativeSymbolItem } from "../../components/DecorativeSymbols";
+import LanguageSwitcher from "../../components/LanguageSwitcher";
 import ThemeToggle from "../../components/ThemeToggle";
 import useContextPro from "../../hooks/useContextPro";
 
 const inputClassName =
   "theme-input w-full rounded-xl border px-4 py-3.5 text-sm outline-none transition-all duration-300 focus:border-violet-400/50 focus:shadow-lg focus:shadow-violet-500/10";
+
+const infoCardClassName =
+  "theme-soft rounded-2xl border p-5 transition-all duration-300 hover:shadow-lg";
 
 const authSymbols: DecorativeSymbolItem[] = [
   { emoji: "♥", x: "48%", y: "4%", delay: "0.8s", size: 14, opacity: 0.55 },
@@ -36,6 +39,7 @@ const authSymbols: DecorativeSymbolItem[] = [
 ];
 
 function AuthPage() {
+  const { t } = useTranslation();
   const { login } = useContextPro();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [showPassword, setShowPassword] = useState(false);
@@ -69,7 +73,10 @@ function AuthPage() {
       
       <div className="relative mx-auto grid min-h-[calc(100vh-4rem)] w-full max-w-[1320px] items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="absolute right-0 top-0 z-20">
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher compact />
+            <ThemeToggle />
+          </div>
         </div>
 
         {/* Left Section - Branding */}
@@ -89,26 +96,26 @@ function AuthPage() {
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.2 }}
-              className="inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-500/10 px-4 py-2 text-xs font-semibold text-violet-300"
+              className="inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-500/10 px-4 py-2 text-xs font-semibold text-violet-500 dark:text-violet-300"
             >
               <FiBookOpen className="w-4 h-4" />
-              My Dorama Diary
+              {t("common.appName")}
             </motion.div>
 
             <motion.h1 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="mt-6 max-w-[12ch] font-serif text-5xl font-bold leading-tight tracking-tight text-white sm:text-6xl lg:text-7xl"
+              className="theme-text mt-6 max-w-[12ch] font-serif text-5xl font-bold leading-tight tracking-tight sm:text-6xl lg:text-7xl"
             >
               <span className="bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-                Keep every
+                {t("auth.keepEvery")}
               </span>
               <br />
-              <span className="text-white">favorite drama</span>
+              <span className="theme-text">{t("auth.favoriteDrama")}</span>
               <br />
               <span className="bg-gradient-to-r from-violet-400 to-purple-400 bg-clip-text text-transparent">
-                in one place.
+                {t("auth.inOnePlace")}
               </span>
             </motion.h1>
 
@@ -116,10 +123,9 @@ function AuthPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
-              className="mt-6 max-w-2xl text-base leading-relaxed text-slate-300"
+              className="theme-text-muted mt-6 max-w-2xl text-base leading-relaxed"
             >
-              Your personal K-drama library fully connected to the backend. 
-              Track watch status, ratings, rewatch count, reviews, and posters all in one place.
+              {t("auth.heroDescription")}
             </motion.p>
 
             {/* Feature Cards */}
@@ -129,40 +135,22 @@ function AuthPage() {
               transition={{ delay: 0.5 }}
               className="mt-8 grid gap-4 sm:grid-cols-3"
             >
-              <div className="group rounded-2xl border border-violet-400/20 bg-violet-500/10 p-5 transition-all duration-300 hover:border-violet-400/40 hover:bg-violet-500/20 hover:shadow-lg hover:shadow-violet-500/10">
+              <div className={`${infoCardClassName} group border-violet-400/25 bg-violet-500/10 hover:border-violet-400/45 hover:bg-violet-500/16 hover:shadow-violet-500/10`}>
                 <FiCheckCircle className="text-2xl text-violet-400 group-hover:scale-110 transition-transform duration-300" />
-                <p className="mt-4 text-lg font-semibold text-white">Watched tracking</p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">Completed & rewatch count with precise control.</p>
+                <p className="theme-text mt-4 text-lg font-semibold">{t("auth.watchedTracking")}</p>
+                <p className="theme-text-muted mt-2 text-sm leading-relaxed">{t("auth.watchedTrackingDesc")}</p>
               </div>
 
-              <div className="group rounded-2xl border border-sky-400/20 bg-sky-500/10 p-5 transition-all duration-300 hover:border-sky-400/40 hover:bg-sky-500/20 hover:shadow-lg hover:shadow-sky-500/10">
+              <div className={`${infoCardClassName} group border-sky-400/25 bg-sky-500/10 hover:border-sky-400/45 hover:bg-sky-500/16 hover:shadow-sky-500/10`}>
                 <FiPlayCircle className="text-2xl text-sky-400 group-hover:scale-110 transition-transform duration-300" />
-                <p className="mt-4 text-lg font-semibold text-white">Live statuses</p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">Watching, plan, on hold & dropped sections.</p>
+                <p className="theme-text mt-4 text-lg font-semibold">{t("auth.liveStatuses")}</p>
+                <p className="theme-text-muted mt-2 text-sm leading-relaxed">{t("auth.liveStatusesDesc")}</p>
               </div>
 
-              <div className="group rounded-2xl border border-amber-400/20 bg-amber-500/10 p-5 transition-all duration-300 hover:border-amber-400/40 hover:bg-amber-500/20 hover:shadow-lg hover:shadow-amber-500/10">
+              <div className={`${infoCardClassName} group border-amber-400/25 bg-amber-500/10 hover:border-amber-400/45 hover:bg-amber-500/16 hover:shadow-amber-500/10`}>
                 <FiStar className="text-2xl text-amber-400 group-hover:scale-110 transition-transform duration-300" />
-                <p className="mt-4 text-lg font-semibold text-white">Ratings & notes</p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">Your own review and rating for each title.</p>
-              </div>
-            </motion.div>
-
-            {/* Stats */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.6 }}
-              className="mt-8 flex items-center gap-6 border-t border-white/10 pt-6"
-            >
-              <div className="flex items-center gap-2 text-sm text-slate-400">
-                <FiHeart className="text-rose-400" />
-                <span>1,000+ users</span>
-              </div>
-              <div className="h-4 w-px bg-white/10" />
-              <div className="flex items-center gap-2 text-sm text-slate-400">
-                <FiTrendingUp className="text-emerald-400" />
-                <span>5,000+ doramas</span>
+                <p className="theme-text mt-4 text-lg font-semibold">{t("auth.ratingsNotes")}</p>
+                <p className="theme-text-muted mt-2 text-sm leading-relaxed">{t("auth.ratingsNotesDesc")}</p>
               </div>
             </motion.div>
           </div>
@@ -208,7 +196,7 @@ function AuthPage() {
                 )}
                 <span className="relative z-10 flex items-center justify-center gap-2">
                   <FiShield className="w-4 h-4" />
-                  Login
+                  {t("auth.login")}
                 </span>
               </button>
               
@@ -230,7 +218,7 @@ function AuthPage() {
                 )}
                 <span className="relative z-10 flex items-center justify-center gap-2">
                   <FiUser className="w-4 h-4" />
-                  Register
+                  {t("auth.register")}
                 </span>
               </button>
             </motion.div>
@@ -244,12 +232,12 @@ function AuthPage() {
                 transition={{ duration: 0.3 }}
               >
                 <h2 className="theme-text text-3xl font-bold">
-                  {mode === "login" ? "Welcome back" : "Create account"}
+                  {mode === "login" ? t("auth.welcomeBack") : t("auth.createAccount")}
                 </h2>
                 <p className="theme-text-muted mt-2 text-sm">
                   {mode === "login"
-                    ? "Return to your diary and continue managing your doramas."
-                    : "Create a new account and start your dorama collection today."}
+                    ? t("auth.loginSubtitle")
+                    : t("auth.registerSubtitle")}
                 </p>
               </motion.div>
 
@@ -263,14 +251,14 @@ function AuthPage() {
                     className="space-y-2"
                   >
                     <label className="block space-y-2">
-                      <span className="flex items-center gap-2 text-sm font-medium text-slate-300">
+                      <span className="theme-text-secondary flex items-center gap-2 text-sm font-medium">
                         <FiUser className="w-4 h-4 text-violet-400" />
-                        Full Name
+                        {t("auth.fullName")}
                       </span>
                       <input
                         value={form.name}
                         onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
-                        placeholder="Enter your full name"
+                        placeholder={t("auth.enterFullName")}
                         className={inputClassName}
                         required
                       />
@@ -281,9 +269,9 @@ function AuthPage() {
 
               {/* Email */}
               <label className="block space-y-2">
-                <span className="flex items-center gap-2 text-sm font-medium text-slate-300">
+                <span className="theme-text-secondary flex items-center gap-2 text-sm font-medium">
                   <FiMail className="w-4 h-4 text-violet-400" />
-                  Email Address
+                  {t("auth.emailAddress")}
                 </span>
                 <input
                   type="email"
@@ -297,16 +285,16 @@ function AuthPage() {
 
               {/* Password */}
               <label className="block space-y-2">
-                <span className="flex items-center gap-2 text-sm font-medium text-slate-300">
+                <span className="theme-text-secondary flex items-center gap-2 text-sm font-medium">
                   <FiLock className="w-4 h-4 text-violet-400" />
-                  Password
+                  {t("auth.password")}
                 </span>
                 <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
                     value={form.password}
                     onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))}
-                    placeholder="Minimum 6 characters"
+                    placeholder={t("auth.minimumPassword")}
                     className={`${inputClassName} pr-12`}
                     required
                     minLength={6}
@@ -314,13 +302,13 @@ function AuthPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors duration-300"
+                    className="theme-text-muted absolute right-4 top-1/2 -translate-y-1/2 transition-colors duration-300 hover:text-[var(--text-primary)]"
                   >
                     {showPassword ? <FiEyeOff className="w-4 h-4" /> : <FiEye className="w-4 h-4" />}
                   </button>
                 </div>
-                <p className="text-xs text-slate-500 mt-1">
-                  {mode === "login" ? "Enter your password to continue" : "Password must be at least 6 characters"}
+                <p className="theme-text-subtle mt-1 text-xs">
+                  {mode === "login" ? t("auth.passwordLoginHint") : t("auth.passwordRegisterHint")}
                 </p>
               </label>
 
@@ -331,7 +319,7 @@ function AuthPage() {
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    className="flex items-center gap-2 rounded-xl border border-rose-400/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+                    className="flex items-center gap-2 rounded-xl border border-rose-400/25 bg-rose-500/12 px-4 py-3 text-sm text-rose-600 dark:text-rose-200"
                   >
                     <FiShield className="w-4 h-4 text-rose-400 flex-shrink-0" />
                     {getErrorMessage(authMutation.error)}
@@ -355,21 +343,21 @@ function AuthPage() {
                   />
                 ) : (
                   <>
-                    {mode === "login" ? "Sign In" : "Create Account"}
+                    {mode === "login" ? t("auth.signIn") : t("auth.createNewAccount")}
                     <FiArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                   </>
                 )}
               </motion.button>
 
               {/* Footer */}
-              <p className="text-center text-xs text-slate-500">
-                By continuing, you agree to our{' '}
-                <a href="#" className="text-violet-400 hover:text-violet-300 transition-colors">
-                  Terms of Service
+              <p className="theme-text-subtle text-center text-xs">
+                {t("auth.agreementPrefix")}{" "}
+                <a href="#" className="text-violet-500 transition-colors hover:text-violet-400 dark:text-violet-400 dark:hover:text-violet-300">
+                  {t("auth.terms")}
                 </a>
-                {' '}and{' '}
-                <a href="#" className="text-violet-400 hover:text-violet-300 transition-colors">
-                  Privacy Policy
+                {" "}and{" "}
+                <a href="#" className="text-violet-500 transition-colors hover:text-violet-400 dark:text-violet-400 dark:hover:text-violet-300">
+                  {t("auth.privacy")}
                 </a>
               </p>
             </div>

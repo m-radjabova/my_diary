@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { 
   FiUser, 
   FiMail, 
@@ -42,15 +43,14 @@ const fieldClassName =
 
 const inputIconClass = "theme-text-subtle absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4";
 
-function getPasswordStrength(password: string) {
+function getPasswordStrength(password: string, t: (key: string) => string) {
   if (!password) {
     return {
       score: 0,
-      label: "Password Strength",
-      hint: "Start typing a new password",
-      barClassName: "bg-white/10",
-      textClassName: "text-slate-400",
-      iconColor: "text-slate-500",
+      label: t("profile.passwordStrength"),
+      hint: t("profile.startTypingPassword"),
+      barClassName: "bg-[rgba(148,163,184,0.28)] dark:bg-white/10",
+      textClassName: "text-slate-600 dark:text-slate-400",
     };
   }
 
@@ -65,54 +65,49 @@ function getPasswordStrength(password: string) {
   if (score <= 1) {
     return {
       score: 20,
-      label: "Very Weak",
-      hint: "Use a longer and more complex password",
+      label: t("profile.veryWeak"),
+      hint: t("profile.passwordHintVeryWeak"),
       barClassName: "bg-gradient-to-r from-rose-500 to-red-500",
-      textClassName: "text-rose-300",
-      iconColor: "text-rose-400",
+      textClassName: "text-rose-700 dark:text-rose-300",
     };
   }
 
   if (score === 2) {
     return {
       score: 40,
-      label: "Weak",
-      hint: "Add uppercase letters or numbers",
+      label: t("profile.weak"),
+      hint: t("profile.passwordHintWeak"),
       barClassName: "bg-gradient-to-r from-orange-500 to-amber-500",
-      textClassName: "text-orange-300",
-      iconColor: "text-orange-400",
+      textClassName: "text-orange-700 dark:text-orange-300",
     };
   }
 
   if (score === 3) {
     return {
       score: 60,
-      label: "Medium",
-      hint: "Add a special character for better security",
+      label: t("profile.medium"),
+      hint: t("profile.passwordHintMedium"),
       barClassName: "bg-gradient-to-r from-amber-400 to-yellow-400",
-      textClassName: "text-amber-200",
-      iconColor: "text-amber-400",
+      textClassName: "text-amber-700 dark:text-amber-200",
     };
   }
 
   if (score === 4) {
     return {
       score: 80,
-      label: "Strong",
-      hint: "Almost there, make it even longer",
+      label: t("profile.strong"),
+      hint: t("profile.passwordHintStrong"),
       barClassName: "bg-gradient-to-r from-sky-400 to-cyan-400",
-      textClassName: "text-sky-200",
-      iconColor: "text-sky-400",
+      textClassName: "text-sky-700 dark:text-sky-200",
     };
   }
 
   return {
     score: 100,
-    label: "Very Strong",
-    hint: "Excellent password choice!",
+    label: t("profile.veryStrong"),
+    hint: t("profile.passwordHintVeryStrong"),
     barClassName: "bg-gradient-to-r from-emerald-400 to-green-400",
-    textClassName: "text-emerald-200",
-    iconColor: "text-emerald-400",
+    textClassName: "text-emerald-700 dark:text-emerald-200",
   };
 }
 
@@ -142,7 +137,7 @@ function FloatingInput({
   return (
     <div className="group relative">
       <div className="absolute left-3.5 top-1/2 -translate-y-1/2 z-10">
-        <Icon className={`w-4 h-4 transition-colors duration-300 ${isFocused ? "text-violet-400" : hasValue ? "text-violet-400/60" : "text-slate-500"}`} />
+        <Icon className={`w-4 h-4 transition-colors duration-300 ${isFocused ? "text-violet-500 dark:text-violet-400" : hasValue ? "text-violet-500/70 dark:text-violet-400/60" : "text-slate-600 dark:text-slate-500"}`} />
       </div>
       <input
         type={type}
@@ -182,11 +177,12 @@ function ProfilePanel({
   onAvatarUpload,
   onAvatarDelete,
 }: ProfilePanelProps) {
+  const { t, i18n } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [isHoveringAvatar, setIsHoveringAvatar] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const passwordStrength = getPasswordStrength(passwordForm.new_password);
+  const passwordStrength = getPasswordStrength(passwordForm.new_password, t);
 
   const handleAvatarClick = () => {
     if (isAvatarSubmitting) {
@@ -252,7 +248,7 @@ function ProfilePanel({
                     onClick={handleAvatarClick}
                   >
                     <FiCamera className="w-6 h-6 text-white" />
-                    <span className="text-[10px] text-white/80 font-medium">Change</span>
+                    <span className="text-[10px] text-white/80 font-medium">{t("common.change")}</span>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -272,11 +268,11 @@ function ProfilePanel({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="theme-text text-xl font-bold sm:text-2xl">
-                {user?.name || "User"}
+                {user?.name || t("profile.profile")}
               </h2>
               <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/10 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-500">
                 <FiCheckCircle className="w-3 h-3" />
-                Active
+                {t("profile.active")}
               </span>
             </div>
             <p className="theme-text-muted mt-1.5 flex items-center gap-1.5 text-sm">
@@ -285,7 +281,15 @@ function ProfilePanel({
             </p>
             <p className="theme-text-subtle mt-1 flex items-center gap-1.5 text-xs">
               <FiUser className="w-3 h-3" />
-              Member since {user?.created_at ? new Date(user.created_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : "N/A"}
+              {t("profile.memberSince", {
+                date: user?.created_at
+                  ? new Date(user.created_at).toLocaleDateString(i18n.language === "ru" ? "ru-RU" : "en-US", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    })
+                  : t("common.notAvailable"),
+              })}
             </p>
           </div>
 
@@ -314,7 +318,7 @@ function ProfilePanel({
               className="theme-soft theme-text-secondary flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-300 hover:border-white/20 hover:bg-white/10 hover:text-[var(--text-primary)] hover:shadow-lg hover:shadow-violet-500/5 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
               <FiCamera className="w-4 h-4" />
-              {isAvatarSubmitting ? "Uploading..." : "Upload"}
+              {isAvatarSubmitting ? t("profile.uploading") : t("profile.upload")}
             </motion.button>
             <motion.button
               whileHover={{ scale: 1.03 }}
@@ -322,10 +326,10 @@ function ProfilePanel({
               type="button"
               onClick={onAvatarDelete}
               disabled={isAvatarSubmitting || !user?.avatar_url}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-400/20 bg-rose-500/10 px-4 py-2.5 text-sm font-medium text-rose-300 transition-all duration-300 hover:border-rose-400/40 hover:bg-rose-500/20 hover:shadow-lg hover:shadow-rose-500/5 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-400/20 bg-rose-500/10 px-4 py-2.5 text-sm font-medium text-rose-700 transition-all duration-300 hover:border-rose-400/40 hover:bg-rose-500/20 hover:shadow-lg hover:shadow-rose-500/5 disabled:cursor-not-allowed disabled:opacity-60 dark:text-rose-300 sm:w-auto"
             >
               <FiTrash2 className="w-4 h-4" />
-              {isAvatarSubmitting ? "Removing..." : "Remove"}
+              {isAvatarSubmitting ? t("profile.removing") : t("profile.remove")}
             </motion.button>
           </div>
         </motion.div>
@@ -348,8 +352,8 @@ function ProfilePanel({
                 <FiEdit3 className="text-white w-4 h-4" />
               </div>
               <div>
-                <h3 className="theme-text text-lg font-semibold">Basic Information</h3>
-                <p className="theme-text-muted text-xs">Update your personal details</p>
+                <h3 className="theme-text text-lg font-semibold">{t("profile.basicInformation")}</h3>
+                <p className="theme-text-muted text-xs">{t("profile.updateDetails")}</p>
               </div>
             </div>
 
@@ -357,13 +361,13 @@ function ProfilePanel({
               <label className="block space-y-1.5">
                 <span className="theme-text-secondary flex items-center gap-2 text-sm font-medium">
                   <FiUser className="w-4 h-4 text-violet-400" />
-                  Full Name
+                  {t("profile.fullName")}
                 </span>
                 <FloatingInput
                   icon={FiUser}
                   value={profileForm.name}
                   onChange={(value) => onProfileChange("name", value)}
-                  placeholder="Enter your full name"
+                  placeholder={t("auth.enterFullName")}
                   disabled={isProfileSubmitting}
                   required
                 />
@@ -372,14 +376,14 @@ function ProfilePanel({
               <label className="block space-y-1.5">
                 <span className="theme-text-secondary flex items-center gap-2 text-sm font-medium">
                   <FiMail className="w-4 h-4 text-violet-400" />
-                  Email Address
+                  {t("profile.emailAddress")}
                 </span>
                 <FloatingInput
                   icon={FiMail}
                   type="email"
                   value={profileForm.email}
                   onChange={(value) => onProfileChange("email", value)}
-                  placeholder="your@email.com"
+                  placeholder={t("profile.enterEmailAddress")}
                   disabled={isProfileSubmitting}
                   required
                 />
@@ -392,7 +396,7 @@ function ProfilePanel({
                   initial={{ opacity: 0, y: -10, height: 0 }}
                   animate={{ opacity: 1, y: 0, height: "auto" }}
                   exit={{ opacity: 0, y: -10, height: 0 }}
-                  className="flex items-center gap-2.5 rounded-xl border border-rose-400/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+                  className="flex items-center gap-2.5 rounded-xl border border-rose-400/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-200"
                 >
                   <FiAlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
                   <span>{profileError}</span>
@@ -403,7 +407,7 @@ function ProfilePanel({
                   initial={{ opacity: 0, y: -10, height: 0 }}
                   animate={{ opacity: 1, y: 0, height: "auto" }}
                   exit={{ opacity: 0, y: -10, height: 0 }}
-                  className="flex items-center gap-2.5 rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"
+                  className="flex items-center gap-2.5 rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-200"
                 >
                   <FiCheckCircle className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
                   <span>{profileSuccess}</span>
@@ -431,11 +435,11 @@ function ProfilePanel({
                       transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                       className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full"
                     />
-                    Saving...
+                    {t("profile.saving")}
                   </span>
                 ) : (
                   <span className="flex items-center gap-2">
-                    Save Profile
+                    {t("profile.saveProfile")}
                     <FiArrowRight className="w-4 h-4 opacity-0 -translate-x-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0" />
                   </span>
                 )}
@@ -459,8 +463,8 @@ function ProfilePanel({
                 <FiShield className="text-white w-4 h-4" />
               </div>
               <div>
-                <h3 className="theme-text text-lg font-semibold">Security</h3>
-                <p className="theme-text-muted text-xs">Change your password</p>
+                <h3 className="theme-text text-lg font-semibold">{t("profile.security")}</h3>
+                <p className="theme-text-muted text-xs">{t("profile.changePassword")}</p>
               </div>
             </div>
 
@@ -468,7 +472,7 @@ function ProfilePanel({
               <label className="block space-y-1.5">
                 <span className="theme-text-secondary flex items-center gap-2 text-sm font-medium">
                   <FiLock className="w-4 h-4 text-amber-400" />
-                  Current Password
+                  {t("profile.currentPassword")}
                 </span>
                 <div className="relative">
                   <FiLock className={inputIconClass} />
@@ -477,7 +481,7 @@ function ProfilePanel({
                     value={passwordForm.current_password}
                     onChange={(event) => onPasswordChange("current_password", event.target.value)}
                     className={`${fieldClassName} pl-10 pr-12`}
-                    placeholder="Enter current password"
+                    placeholder={t("profile.enterCurrentPassword")}
                     disabled={isPasswordSubmitting}
                     required
                   />
@@ -495,7 +499,7 @@ function ProfilePanel({
               <label className="block space-y-1.5">
                 <span className="theme-text-secondary flex items-center gap-2 text-sm font-medium">
                   <FiKey className="w-4 h-4 text-amber-400" />
-                  New Password
+                  {t("profile.newPassword")}
                 </span>
                 <div className="relative">
                   <FiKey className={inputIconClass} />
@@ -505,7 +509,7 @@ function ProfilePanel({
                     value={passwordForm.new_password}
                     onChange={(event) => onPasswordChange("new_password", event.target.value)}
                     className={`${fieldClassName} pl-10 pr-12`}
-                    placeholder="Enter new password (min 6 chars)"
+                    placeholder={t("profile.enterNewPassword")}
                     disabled={isPasswordSubmitting}
                     required
                   />
@@ -525,7 +529,7 @@ function ProfilePanel({
             <div className="theme-soft rounded-xl border p-4 transition-all duration-300 hover:bg-white/[0.07]">
               <div className="flex items-center justify-between gap-3">
                 <span className="theme-text-subtle text-xs font-medium uppercase tracking-[0.2em]">
-                  Password Strength
+                  {t("profile.passwordStrength")}
                 </span>
                 <motion.span 
                   key={passwordStrength.label}
@@ -565,7 +569,7 @@ function ProfilePanel({
                   initial={{ opacity: 0, y: -10, height: 0 }}
                   animate={{ opacity: 1, y: 0, height: "auto" }}
                   exit={{ opacity: 0, y: -10, height: 0 }}
-                  className="flex items-center gap-2.5 rounded-xl border border-rose-400/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+                  className="flex items-center gap-2.5 rounded-xl border border-rose-400/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-200"
                 >
                   <FiAlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
                   <span>{passwordError}</span>
@@ -576,7 +580,7 @@ function ProfilePanel({
                   initial={{ opacity: 0, y: -10, height: 0 }}
                   animate={{ opacity: 1, y: 0, height: "auto" }}
                   exit={{ opacity: 0, y: -10, height: 0 }}
-                  className="flex items-center gap-2.5 rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"
+                  className="flex items-center gap-2.5 rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-200"
                 >
                   <FiCheckCircle className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
                   <span>{passwordSuccess}</span>
@@ -589,7 +593,7 @@ function ProfilePanel({
               whileTap={{ scale: 0.99 }}
               type="submit"
               disabled={isPasswordSubmitting}
-              className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl border border-amber-400/20 bg-amber-500/10 px-6 py-3.5 text-sm font-semibold text-amber-300 shadow-lg shadow-amber-500/5 transition-all duration-300 hover:border-amber-400/40 hover:bg-amber-500/20 hover:shadow-amber-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+              className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl border border-amber-400/20 bg-amber-500/10 px-6 py-3.5 text-sm font-semibold text-amber-700 shadow-lg shadow-amber-500/5 transition-all duration-300 hover:border-amber-400/40 hover:bg-amber-500/20 hover:shadow-amber-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:text-amber-300"
             >
               {/* Shine */}
               <div className="absolute inset-0 w-full h-full">
@@ -604,11 +608,11 @@ function ProfilePanel({
                       transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                       className="inline-block w-4 h-4 border-2 border-amber-300/30 border-t-amber-300 rounded-full"
                     />
-                    Changing...
+                    {t("profile.changingPassword")}
                   </span>
                 ) : (
                   <span className="flex items-center gap-2">
-                    Change Password
+                    {t("profile.changePasswordAction")}
                     <FiArrowRight className="w-4 h-4 opacity-0 -translate-x-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0" />
                   </span>
                 )}
@@ -624,14 +628,14 @@ function ProfilePanel({
             >
               <div className="flex items-center gap-2 mb-3">
                 <FiShield className="theme-text-subtle w-3.5 h-3.5" />
-                <span className="theme-text-subtle text-xs font-medium uppercase tracking-wider">Requirements</span>
+                <span className="theme-text-subtle text-xs font-medium uppercase tracking-wider">{t("common.requirements")}</span>
               </div>
               <ul className="space-y-2">
                 {[
-                  { label: "At least 6 characters long", met: passwordForm.new_password.length >= 6 },
-                  { label: "Contains uppercase & lowercase letters", met: /[a-z]/.test(passwordForm.new_password) && /[A-Z]/.test(passwordForm.new_password) },
-                  { label: "Contains at least one number", met: /\d/.test(passwordForm.new_password) },
-                  { label: "Contains a special character", met: /[^A-Za-z0-9]/.test(passwordForm.new_password) },
+                  { label: t("profile.passwordRulesLength"), met: passwordForm.new_password.length >= 6 },
+                  { label: t("profile.passwordRulesCase"), met: /[a-z]/.test(passwordForm.new_password) && /[A-Z]/.test(passwordForm.new_password) },
+                  { label: t("profile.passwordRulesNumber"), met: /\d/.test(passwordForm.new_password) },
+                  { label: t("profile.passwordRulesSpecial"), met: /[^A-Za-z0-9]/.test(passwordForm.new_password) },
                 ].map((req) => (
                   <li key={req.label} className="flex items-center gap-2 text-xs">
                     <motion.div

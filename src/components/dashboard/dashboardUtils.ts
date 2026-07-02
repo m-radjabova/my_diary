@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+import i18n from "../../i18n";
 import type { Dorama, DoramaStatus } from "../../types/types";
 
 export type DashboardSort = "recent" | "rating" | "rewatch" | "title";
@@ -5,34 +7,34 @@ export type DashboardSort = "recent" | "rating" | "rewatch" | "title";
 export const STATUS_META: Record<
   DoramaStatus,
   {
-    label: string;
+    labelKey: string;
     chipClassName: string;
     dotClassName: string;
   }
 > = {
   watching: {
-    label: "Watching",
-    chipClassName: "border-sky-400/30 bg-sky-400/15 text-sky-100",
+    labelKey: "status.watching",
+    chipClassName: "border-sky-400/30 bg-sky-400/15 text-sky-900 dark:text-dark",
     dotClassName: "bg-sky-400",
   },
   completed: {
-    label: "Watched",
-    chipClassName: "border-violet-400/30 bg-violet-400/15 text-violet-100",
+    labelKey: "status.completed",
+    chipClassName: "border-violet-400/30 bg-violet-400/15 text-violet-900 dark:text-dark",
     dotClassName: "bg-violet-400",
   },
   plan_to_watch: {
-    label: "Plan to Watch",
-    chipClassName: "border-amber-400/30 bg-amber-400/15 text-amber-100",
+    labelKey: "status.plan_to_watch",
+    chipClassName: "border-amber-400/30 bg-amber-400/15 text-amber-900 dark:text-dark",
     dotClassName: "bg-amber-400",
   },
   on_hold: {
-    label: "On Hold",
-    chipClassName: "border-rose-400/30 bg-rose-400/15 text-rose-100",
+    labelKey: "status.on_hold",
+    chipClassName: "border-rose-400/30 bg-rose-400/15 text-rose-900 dark:text-rose-500",
     dotClassName: "bg-rose-400",
   },
   dropped: {
-    label: "Dropped",
-    chipClassName: "border-slate-500/30 bg-slate-500/15 text-slate-200",
+    labelKey: "status.dropped",
+    chipClassName: "border-slate-500/30 bg-slate-500/15 text-slate-900 dark:text-slate-500",
     dotClassName: "bg-slate-400",
   },
 };
@@ -47,17 +49,23 @@ export const STATUS_OPTIONS: DoramaStatus[] = [
 
 export function formatRating(value: number | null) {
   if (value === null) {
-    return "No rating";
+    return i18n.t("common.noRating");
   }
   return `${Number(value.toFixed(1))}/10`;
 }
 
-export function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-US", {
+export function formatDate(value: string, language = i18n.language) {
+  const locale = language === "ru" ? "ru-RU" : "en-US";
+
+  return new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",
   }).format(new Date(value));
+}
+
+export function getStatusLabel(status: DoramaStatus, t: TFunction) {
+  return t(STATUS_META[status].labelKey);
 }
 
 export function getInitials(title: string) {

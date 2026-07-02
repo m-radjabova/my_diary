@@ -1,8 +1,9 @@
 import { FiEdit3, FiStar, FiTrash2, FiEye, FiClock, FiPlay, FiCheckCircle, FiBookmark, FiHeart } from "react-icons/fi";
 import { motion } from "framer-motion";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Dorama } from "../../types/types";
-import { STATUS_META, formatRating, getInitials, getPosterTone } from "./dashboardUtils";
+import { STATUS_META, formatRating, getInitials, getPosterTone, getStatusLabel } from "./dashboardUtils";
 
 interface DoramaCardProps {
   dorama: Dorama;
@@ -25,6 +26,7 @@ function DoramaCard({
   onDelete,
   onToggleFavorite,
 }: DoramaCardProps) {
+  const { t } = useTranslation();
   const statusMeta = STATUS_META[dorama.status];
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
@@ -43,8 +45,8 @@ function DoramaCard({
   const hasDescription = description.length > 0;
   const isLongDescription = description.length > 120;
   const favoriteButtonClassName = isFavorite
-    ? "border-rose-400/40 bg-rose-500/20 text-rose-200 shadow-lg shadow-rose-500/20"
-    : "border-white/10 bg-black/50 text-slate-200 hover:border-rose-400/30 hover:bg-rose-500/10 hover:text-rose-200";
+    ? "border-rose-400/40 bg-rose-500/20 text-rose-600 shadow-lg shadow-rose-500/20 dark:text-rose-200"
+    : "border-[var(--panel-border)] bg-[rgba(255,255,255,0.88)] text-[var(--text-secondary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] hover:border-rose-400/30 hover:bg-rose-500/10 hover:text-rose-600 dark:border-white/10 dark:bg-black/50 dark:text-slate-200 dark:shadow-none dark:hover:text-rose-200";
   const handleSelect = () => onSelect(dorama);
   const handlePosterKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Enter" || event.key === " ") {
@@ -68,10 +70,10 @@ function DoramaCard({
       }}
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
-      className={`group relative overflow-hidden rounded-2xl border bg-gradient-to-br from-slate-900/95 to-slate-800/90 shadow-2xl backdrop-blur-xl transition-shadow duration-500 ${
+      className={`theme-panel group relative overflow-hidden rounded-2xl border shadow-2xl backdrop-blur-xl transition-shadow duration-500 ${
         isSelected 
           ? "border-violet-400/50 shadow-violet-500/25 shadow-2xl ring-1 ring-violet-400/30" 
-          : "border-white/10 hover:border-white/20 hover:shadow-[0_20px_60px_rgba(0,0,0,0.3)]"
+          : "hover:border-[color:rgba(148,163,184,0.35)] hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] dark:hover:border-white/20 dark:hover:shadow-[0_20px_60px_rgba(0,0,0,0.3)]"
       }`}
     >
       <div className="flex gap-3 p-3 sm:hidden">
@@ -80,7 +82,7 @@ function DoramaCard({
           tabIndex={0}
           onClick={handleSelect}
           onKeyDown={handlePosterKeyDown}
-          className="relative w-24 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+          className="relative w-24 shrink-0 overflow-hidden rounded-2xl border border-[var(--panel-border)] bg-[rgba(255,255,255,0.72)] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:border-white/10 dark:bg-slate-800 dark:focus-visible:ring-offset-slate-900"
         >
           <div className="relative aspect-[0.72]">
             {dorama.poster_url ? (
@@ -115,13 +117,13 @@ function DoramaCard({
             <div className="absolute left-2 top-2">
               <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-1 text-[9px] font-semibold backdrop-blur-md ${statusMeta.chipClassName}`}>
                 <span className={`h-1.5 w-1.5 rounded-full ${statusMeta.dotClassName}`} />
-                {statusMeta.label}
+                {getStatusLabel(dorama.status, t)}
               </span>
             </div>
 
             <div className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full border border-white/5 bg-black/60 px-2 py-1 backdrop-blur-md">
-              <FiEye className="h-3 w-3 text-slate-300" />
-              <span className="text-[10px] font-medium text-slate-200">{dorama.watched_count}x</span>
+              <FiEye className="h-3 w-3 text-slate-300 dark:text-slate-300" />
+              <span className="text-[10px] font-medium text-white dark:text-slate-200">{dorama.watched_count}x</span>
             </div>
           </div>
         </div>
@@ -134,7 +136,7 @@ function DoramaCard({
                 onClick={handleSelect}
                 className="min-w-0 flex-1 text-left"
               >
-                <h3 className="line-clamp-2 text-base font-semibold leading-tight text-white transition-colors hover:text-violet-300">
+                <h3 className="theme-text line-clamp-2 text-base font-semibold leading-tight transition-colors hover:text-violet-500 dark:hover:text-violet-300">
                   {dorama.title}
                 </h3>
               </button>
@@ -151,20 +153,20 @@ function DoramaCard({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/20 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-200">
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/20 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-600 dark:text-amber-500">
                 <FiStar className="h-3 w-3 fill-current" />
                 {formatRating(dorama.rating)}
               </span>
               {dorama.year ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-300">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--panel-border)] bg-[rgba(255,255,255,0.78)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:border-white/10 dark:bg-white/5 dark:text-slate-500 dark:shadow-none">
                   <FiClock className="h-3 w-3" />
                   {dorama.year}
                 </span>
               ) : null}
               {isFavorite ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-rose-400/20 bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-200">
+                <span className="inline-flex items-center gap-1 rounded-full border border-rose-400/20 bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-600 dark:text-rose-500">
                   <FiHeart className="h-3 w-3 fill-current" />
-                  Favorite
+                  {t("card.favorite")}
                 </span>
               ) : null}
             </div>
@@ -172,7 +174,7 @@ function DoramaCard({
             {hasDescription ? (
               <div>
                 <p
-                  className={`text-xs leading-relaxed text-slate-400 ${
+                  className={`theme-text-muted text-xs leading-relaxed ${
                     isDescriptionExpanded || !isLongDescription ? "" : "line-clamp-3"
                   }`}
                 >
@@ -182,16 +184,16 @@ function DoramaCard({
                   <button
                     type="button"
                     onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
-                    className="mt-1 text-xs font-medium text-violet-400 transition-colors hover:text-violet-300"
+                    className="mt-1 text-xs font-medium text-violet-500 transition-colors hover:text-violet-400 dark:text-violet-400 dark:hover:text-violet-300"
                   >
-                    {isDescriptionExpanded ? "Show less" : "Read more"}
+                    {isDescriptionExpanded ? t("card.showLess") : t("card.readMore")}
                   </button>
                 ) : null}
               </div>
             ) : (
-              <p className="flex items-center gap-1.5 text-xs italic leading-relaxed text-slate-500">
+              <p className="theme-text-subtle flex items-center gap-1.5 text-xs italic leading-relaxed">
                 <FiEdit3 className="h-3 w-3" />
-                No description yet
+                {t("card.noDescription")}
               </p>
             )}
           </div>
@@ -200,18 +202,18 @@ function DoramaCard({
             <button
               type="button"
               onClick={() => onEdit(dorama)}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-slate-200 transition-all duration-300 hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-violet-200"
+              className="theme-text inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(139,92,246,0.16)] bg-[rgba(139,92,246,0.08)] px-3 py-2 text-xs font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] transition-all duration-300 hover:border-violet-400/35 hover:bg-violet-500/14 hover:text-violet-700 dark:border-dark/10 dark:bg-white/5 dark:text-dark dark:shadow-none dark:hover:text-violet-200"
             >
               <FiEdit3 className="h-3.5 w-3.5" />
-              Edit
+              {t("common.edit")}
             </button>
             <button
               type="button"
               onClick={() => onDelete(dorama.id)}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-200 transition-all duration-300 hover:border-rose-400/40 hover:bg-rose-500/15"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-400/22 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-700 transition-all duration-300 hover:border-rose-400/40 hover:bg-rose-500/15 dark:text-rose-500"
             >
               <FiTrash2 className="h-3.5 w-3.5" />
-              Delete
+              {t("common.delete")}
             </button>
           </div>
         </div>
@@ -256,7 +258,7 @@ function DoramaCard({
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white" />
             </span>
-            Selected
+            {t("card.selected")}
           </motion.div>
         </div>
       )}
@@ -269,7 +271,7 @@ function DoramaCard({
         onKeyDown={handlePosterKeyDown}
         className="block w-full text-left relative focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 rounded-t-2xl"
       >
-        <div className="relative aspect-[0.95] overflow-hidden bg-slate-800 sm:aspect-[0.9] xl:aspect-[0.82]">
+        <div className="relative aspect-[0.95] overflow-hidden bg-[rgba(255,255,255,0.72)] dark:bg-slate-800 sm:aspect-[0.9] xl:aspect-[0.82]">
           {dorama.poster_url ? (
             <>
               {/* Image shimmer placeholder */}
@@ -330,7 +332,7 @@ function DoramaCard({
                 <span className={`relative inline-flex rounded-full h-2 w-2 ${statusMeta.dotClassName}`} />
               </span>
               {getStatusIcon()}
-              {statusMeta.label}
+              {getStatusLabel(dorama.status, t)}
             </motion.span>
           </div>
 
@@ -372,15 +374,15 @@ function DoramaCard({
           <div className="absolute bottom-2 left-2 right-2 z-10 sm:bottom-3 sm:left-3 sm:right-3">
             <div className="flex items-center gap-1.5 sm:gap-2">
               <div className="flex items-center gap-1 rounded-full border border-white/5 bg-black/60 px-2 py-1 backdrop-blur-md sm:gap-1.5 sm:px-2.5 sm:py-1.5">
-                <FiEye className="h-3 w-3 text-slate-300" />
-                <span className="text-[10px] font-medium text-slate-300 tabular-nums sm:text-xs">
+                <FiEye className="h-3 w-3 text-slate-100 dark:text-slate-300" />
+                <span className="text-[10px] font-medium text-slate-100 tabular-nums dark:text-slate-300 sm:text-xs">
                   {dorama.watched_count}x
                 </span>
               </div>
               {dorama.year && (
                 <div className="hidden items-center gap-1.5 rounded-full border border-white/5 bg-black/60 px-2.5 py-1.5 backdrop-blur-md sm:flex">
-                  <FiClock className="w-3 h-3 text-slate-300" />
-                  <span className="text-xs font-medium text-slate-300 tabular-nums">{dorama.year}</span>
+                  <FiClock className="w-3 h-3 text-slate-100 dark:text-slate-300" />
+                  <span className="text-xs font-medium text-slate-100 tabular-nums dark:text-slate-300">{dorama.year}</span>
                 </div>
               )}
             </div>
@@ -392,7 +394,7 @@ function DoramaCard({
       <div className="relative space-y-2.5 p-3 pt-3 sm:space-y-3 sm:p-4 sm:pt-3.5 lg:space-y-3.5 lg:p-5 lg:pt-4">
         {/* Title with hover effect */}
         <div className="flex items-start justify-between gap-2">
-          <h3 className="flex-1 line-clamp-1 cursor-pointer text-sm font-semibold text-white transition-all duration-300 hover:text-violet-300 sm:text-base lg:text-lg" onClick={handleSelect}>
+          <h3 className="theme-text flex-1 line-clamp-1 cursor-pointer text-sm font-semibold transition-all duration-300 hover:text-violet-500 dark:hover:text-violet-300 sm:text-base lg:text-lg" onClick={handleSelect}>
             {dorama.title}
           </h3>
           
@@ -415,7 +417,7 @@ function DoramaCard({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.3, delay: 0.2 }}
-              className={`text-xs leading-relaxed text-slate-400 sm:text-sm lg:text-[15px] ${
+              className={`theme-text-muted text-xs leading-relaxed sm:text-sm lg:text-[15px] ${
                 isDescriptionExpanded || !isLongDescription ? "" : "line-clamp-1 sm:line-clamp-2"
               }`}
             >
@@ -425,16 +427,16 @@ function DoramaCard({
               <button
                 type="button"
                 onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
-                className="mt-1 text-xs font-medium text-violet-400 hover:text-violet-300 transition-colors focus:outline-none focus-visible:text-violet-300"
+                className="mt-1 text-xs font-medium text-violet-500 transition-colors hover:text-violet-400 focus:outline-none focus-visible:text-violet-400 dark:text-violet-400 dark:hover:text-violet-300 dark:focus-visible:text-violet-300"
               >
-                {isDescriptionExpanded ? "Show less" : "Read more"}
+                {isDescriptionExpanded ? t("card.showLess") : t("card.readMore")}
               </button>
             )}
           </div>
         ) : (
-          <p className="flex items-center gap-1.5 text-xs italic leading-relaxed text-slate-500 sm:text-sm">
+          <p className="theme-text-subtle flex items-center gap-1.5 text-xs italic leading-relaxed sm:text-sm">
             <FiEdit3 className="w-3 h-3" />
-            No description yet
+            {t("card.noDescription")}
           </p>
         )}
 
@@ -452,10 +454,10 @@ function DoramaCard({
             whileTap={{ scale: 0.96 }}
             type="button"
             onClick={() => onEdit(dorama)}
-            className="group/btn relative inline-flex items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-slate-200 transition-all duration-300 hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-violet-200 hover:shadow-lg hover:shadow-violet-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/50 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm lg:px-5 lg:py-3"
+            className="theme-text group/btn relative inline-flex items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-[rgba(139,92,246,0.16)] bg-[rgba(139,92,246,0.08)] px-3 py-2 text-xs font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] transition-all duration-300 hover:border-violet-400/35 hover:bg-violet-500/14 hover:text-violet-700 hover:shadow-lg hover:shadow-violet-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/50 dark:border-dark/10 dark:bg-white/5 dark:text-slate-500 dark:shadow-none dark:hover:text-violet-500 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm lg:px-5 lg:py-3"
           >
             <FiEdit3 className="h-3.5 w-3.5 transition-all duration-300 group-hover/btn:rotate-12 group-hover/btn:scale-110 sm:h-4 sm:w-4" />
-            <span>Edit</span>
+            <span>{t("common.edit")}</span>
           </motion.button>
           
           <motion.button
@@ -463,10 +465,10 @@ function DoramaCard({
             whileTap={{ scale: 0.96 }}
             type="button"
             onClick={() => onDelete(dorama.id)}
-            className="group/btn relative inline-flex items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-rose-400/20 bg-rose-400/5 px-3 py-2 text-xs font-medium text-rose-300 transition-all duration-300 hover:border-rose-400/40 hover:bg-rose-500/10 hover:text-rose-200 hover:shadow-lg hover:shadow-rose-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm lg:px-5 lg:py-3"
+            className="group/btn relative inline-flex items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-rose-400/22 bg-rose-400/8 px-3 py-2 text-xs font-semibold text-rose-700 transition-all duration-300 hover:border-rose-400/40 hover:bg-rose-500/12 hover:text-rose-800 hover:shadow-lg hover:shadow-rose-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 dark:text-rose-300 dark:hover:text-rose-200 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm lg:px-5 lg:py-3"
           >
             <FiTrash2 className="h-3.5 w-3.5 transition-all duration-300 group-hover/btn:scale-110 group-hover/btn:rotate-3 sm:h-4 sm:w-4" />
-            <span>Delete</span>
+            <span>{t("common.delete")}</span>
           </motion.button>
         </div>
       </div>

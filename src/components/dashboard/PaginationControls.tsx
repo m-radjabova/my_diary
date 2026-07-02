@@ -6,6 +6,7 @@ import {
   FiChevronsRight,
   FiMoreHorizontal
 } from "react-icons/fi";
+import { useTranslation } from "react-i18next";
 import { PaginationControlsSkeleton } from "./DashboardSkeletons";
 
 interface PaginationControlsProps {
@@ -23,6 +24,8 @@ function PaginationControls({
   onPageChange,
   isLoading = false,
 }: PaginationControlsProps) {
+  const { t } = useTranslation();
+
   if (isLoading) {
     return <PaginationControlsSkeleton />;
   }
@@ -75,15 +78,15 @@ function PaginationControls({
         {/* Page info */}
         <div className="flex items-center gap-3">
           <div className="theme-soft flex items-center gap-2 rounded-xl px-3 py-1.5">
-            <span className="theme-text-muted text-xs font-medium">Page</span>
+            <span className="theme-text-muted text-xs font-medium">{t("pagination.page")}</span>
             <span className="theme-text text-sm font-bold">{page}</span>
-            <span className="theme-text-subtle text-xs">of</span>
+            <span className="theme-text-subtle text-xs">{t("pagination.of")}</span>
             <span className="theme-text-secondary text-sm font-semibold">{totalPages}</span>
           </div>
           
           <div className="theme-text-subtle hidden items-center gap-2 text-xs sm:flex">
             <span className="h-4 w-px bg-[var(--panel-border)]" />
-            <span>{totalItems ?? totalPages} items</span>
+            <span>{totalItems ?? totalPages} {t("pagination.items")}</span>
           </div>
         </div>
 
@@ -194,7 +197,7 @@ function PaginationControls({
         {/* Mobile page indicator */}
         <div className="theme-text-subtle flex items-center gap-2 text-xs sm:hidden">
           <span className="h-4 w-px bg-[var(--panel-border)]" />
-          <span>{totalItems ?? totalPages} items</span>
+          <span>{totalItems ?? totalPages} {t("pagination.items")}</span>
         </div>
       </div>
 

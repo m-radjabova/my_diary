@@ -17,7 +17,7 @@ function ThemeToggle({ compact = false }: ThemeToggleProps) {
         compact ? "h-10 w-10 justify-center px-0" : "h-11"
       }`}
       aria-label={isLight ? "Switch to dark mode" : "Switch to light mode"}
-      title={isLight ? "Dark mode" : "Light mode"}
+     
     >
       {compact ? (
         isLight ? <FiMoon className="h-4 w-4" /> : <FiSun className="h-4 w-4" />
@@ -29,9 +29,6 @@ function ThemeToggle({ compact = false }: ThemeToggleProps) {
             }`}
           >
             {isLight ? <FiMoon className="h-4 w-4" /> : <FiSun className="h-4 w-4" />}
-          </span>
-          <span className="pr-3 text-sm font-medium">
-            {isLight ? "Dark mode" : "Light mode"}
           </span>
         </>
       )}

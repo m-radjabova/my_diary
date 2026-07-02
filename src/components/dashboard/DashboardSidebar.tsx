@@ -1,7 +1,8 @@
 import { FiActivity, FiClock, FiRefreshCw, FiStar, FiTrendingUp, FiCalendar, FiAward, FiEye } from "react-icons/fi";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import type { Dorama } from "../../types/types";
-import { STATUS_META, formatDate, formatRating, getAverageRating, getTotalRewatches, getTotalWatchedSessions } from "./dashboardUtils";
+import { STATUS_META, formatDate, formatRating, getAverageRating, getStatusLabel, getTotalRewatches, getTotalWatchedSessions } from "./dashboardUtils";
 import { DashboardSidebarSkeleton } from "./DashboardSkeletons";
 
 interface DashboardSidebarProps {
@@ -10,6 +11,7 @@ interface DashboardSidebarProps {
 }
 
 function DashboardSidebar({ doramas, isLoading = false }: DashboardSidebarProps) {
+  const { t, i18n } = useTranslation();
   if (isLoading) {
     return <DashboardSidebarSkeleton />;
   }
@@ -28,39 +30,39 @@ function DashboardSidebar({ doramas, isLoading = false }: DashboardSidebarProps)
 
   const statCards = [
     {
-      label: "Total Doramas",
+      label: t("sidebar.totalDoramas"),
       value: totalDoramas,
       icon: FiActivity,
       gradient: "from-violet-500/20 to-purple-600/10",
       iconBg: "bg-gradient-to-br from-violet-500 to-purple-600",
-      textColor: "text-violet-300",
+      textColor: "text-violet-600 dark:text-violet-300",
       shadow: "shadow-violet-500/20",
     },
     {
-      label: "Average Rating",
-      value: averageRating ? `${averageRating}/10` : "No ratings",
+      label: t("sidebar.averageRating"),
+      value: averageRating ? `${averageRating}/10` : t("common.noRating"),
       icon: FiStar,
       gradient: "from-amber-500/20 to-orange-600/10",
       iconBg: "bg-gradient-to-br from-amber-500 to-orange-600",
-      textColor: "text-amber-300",
+      textColor: "text-amber-600 dark:text-amber-300",
       shadow: "shadow-amber-500/20",
     },
     {
-      label: "Watch Sessions",
+      label: t("sidebar.watchSessions"),
       value: totalSessions,
       icon: FiClock,
       gradient: "from-sky-500/20 to-blue-600/10",
       iconBg: "bg-gradient-to-br from-sky-500 to-blue-600",
-      textColor: "text-sky-300",
+      textColor: "text-sky-600 dark:text-sky-300",
       shadow: "shadow-sky-500/20",
     },
     {
-      label: "Rewatches",
+      label: t("sidebar.rewatches"),
       value: totalRewatches,
       icon: FiRefreshCw,
       gradient: "from-rose-500/20 to-pink-600/10",
       iconBg: "bg-gradient-to-br from-rose-500 to-pink-600",
-      textColor: "text-rose-300",
+      textColor: "text-rose-600 dark:text-rose-300",
       shadow: "shadow-rose-500/20",
     },
   ];
@@ -84,7 +86,7 @@ function DashboardSidebar({ doramas, isLoading = false }: DashboardSidebarProps)
               <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 shadow-lg shadow-violet-500/30">
                 <FiTrendingUp className="text-white w-4 h-4" />
               </div>
-              <h2 className="theme-text text-lg font-semibold">Overall Statistics</h2>
+              <h2 className="theme-text text-lg font-semibold">{t("sidebar.overallStatistics")}</h2>
             </div>
             <motion.span 
               animate={{
@@ -95,13 +97,13 @@ function DashboardSidebar({ doramas, isLoading = false }: DashboardSidebarProps)
                 duration: 2,
                 repeat: Infinity,
               }}
-              className="flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300"
+              className="flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-500"
             >
               <span className="relative flex h-1.5 w-1.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
               </span>
-              Live
+              {t("sidebar.live")}
             </motion.span>
           </div>
 
@@ -152,8 +154,8 @@ function DashboardSidebar({ doramas, isLoading = false }: DashboardSidebarProps)
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 shadow-lg shadow-amber-500/30">
               <FiAward className="text-white w-4 h-4" />
             </div>
-            <h2 className="theme-text text-lg font-semibold">Top Rated</h2>
-            <span className="theme-text-muted ml-auto text-xs">{topRated.length} titles</span>
+            <h2 className="theme-text text-lg font-semibold">{t("sidebar.topRated")}</h2>
+            <span className="theme-text-muted ml-auto text-xs">{t("sidebar.titlesCount", { count: topRated.length })}</span>
           </div>
 
           <div className="space-y-3">
@@ -180,17 +182,17 @@ function DashboardSidebar({ doramas, isLoading = false }: DashboardSidebarProps)
                     {index + 1}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="theme-text truncate font-medium transition-colors group-hover:text-violet-500 dark:group-hover:text-violet-300">
+                    <p className="theme-text truncate font-medium transition-colors group-hover:text-violet-500 dark:group-hover:text-violet-500">
                       {dorama.title}
                     </p>
                     <div className="flex items-center gap-2 mt-0.5">
                       <span className={`text-xs px-2 py-0.5 rounded-full ${STATUS_META[dorama.status].chipClassName}`}>
-                        {STATUS_META[dorama.status].label}
+                        {getStatusLabel(dorama.status, t)}
                       </span>
                     </div>
                   </div>
                   <div className="flex flex-col items-end">
-                    <span className="text-sm font-bold text-amber-300">{formatRating(dorama.rating)}</span>
+                    <span className="text-sm font-bold text-amber-700 dark:text-amber-300">{formatRating(dorama.rating)}</span>
                     <span className="theme-text-subtle text-xs">⭐</span>
                   </div>
                 </motion.div>
@@ -198,8 +200,8 @@ function DashboardSidebar({ doramas, isLoading = false }: DashboardSidebarProps)
             ) : (
               <div className="flex flex-col items-center justify-center py-8 text-center">
                 <FiStar className="theme-text-subtle mb-3 h-12 w-12" />
-                <p className="theme-text-muted text-sm">No ratings yet</p>
-                <p className="theme-text-subtle mt-1 text-xs">Add ratings to see top list</p>
+                <p className="theme-text-muted text-sm">{t("sidebar.noRatingsYet")}</p>
+                <p className="theme-text-subtle mt-1 text-xs">{t("sidebar.addRatingsPrompt")}</p>
               </div>
             )}
           </div>
@@ -220,8 +222,8 @@ function DashboardSidebar({ doramas, isLoading = false }: DashboardSidebarProps)
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 shadow-lg shadow-sky-500/30">
               <FiCalendar className="text-white w-4 h-4" />
             </div>
-            <h2 className="theme-text text-lg font-semibold">Recently Updated</h2>
-            <span className="theme-text-muted ml-auto text-xs">{recent.length} recent</span>
+            <h2 className="theme-text text-lg font-semibold">{t("sidebar.recentlyUpdated")}</h2>
+            <span className="theme-text-muted ml-auto text-xs">{t("sidebar.recentCount", { count: recent.length })}</span>
           </div>
 
           <div className="space-y-3">
@@ -250,9 +252,9 @@ function DashboardSidebar({ doramas, isLoading = false }: DashboardSidebarProps)
                     </div>
                     <div className="flex items-center gap-2 mt-1.5">
                       <FiEye className="theme-text-subtle h-3 w-3" />
-                      <span className="theme-text-muted text-xs">{formatDate(dorama.updated_at)}</span>
+                      <span className="theme-text-muted text-xs">{formatDate(dorama.updated_at, i18n.language)}</span>
                       <span className={`text-xs px-2 py-0.5 rounded-full ${STATUS_META[dorama.status].chipClassName}`}>
-                        {STATUS_META[dorama.status].label}
+                        {getStatusLabel(dorama.status, t)}
                       </span>
                     </div>
                   </div>
@@ -263,13 +265,13 @@ function DashboardSidebar({ doramas, isLoading = false }: DashboardSidebarProps)
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     transition={{ duration: 0.3, delay: 0.1 }}
-                    className="theme-text-muted mt-3 border-t border-[var(--panel-border)] pt-3 text-sm line-clamp-2 transition-colors group-hover:text-[var(--theme-text-secondary)]"
+                    className="theme-text-muted mt-3 border-t border-[var(--panel-border)] pt-3 text-sm line-clamp-2 transition-colors group-hover:text-[var(--text-secondary)]"
                   >
-                    {dorama.note || dorama.description || "No review yet"}
+                    {dorama.note || dorama.description || t("sidebar.noReviewYet")}
                   </motion.p>
                 ) : (
                   <p className="theme-text-subtle mt-3 border-t border-[var(--panel-border)] pt-3 text-sm italic">
-                    No review yet
+                    {t("sidebar.noReviewYet")}
                   </p>
                 )}
               </motion.div>

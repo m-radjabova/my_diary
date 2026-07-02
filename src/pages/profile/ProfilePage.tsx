@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { 
   FiArrowLeft, 
   FiHeart, 
@@ -24,6 +25,7 @@ import { ProfileStatsSkeleton } from "../../components/dashboard/DashboardSkelet
 import ProfilePanel from "../../components/dashboard/ProfilePanel";
 import useFavoriteDoramas from "../../hooks/useFavoriteDoramas";
 import useContextPro from "../../hooks/useContextPro";
+import { formatDate } from "../../components/dashboard/dashboardUtils";
 
 // ─── Particle Background ─────────────────────────────────────────────────────
 function ParticleField() {
@@ -148,6 +150,7 @@ function StatCard({ label, value, icon: Icon, gradient, iconBg, textColor, badge
 
 // ─── Main Profile Page ────────────────────────────────────────────────────────
 function ProfilePage() {
+  const { t, i18n } = useTranslation();
   const {
     state: { user, isLoggingOut },
     logout,
@@ -235,7 +238,7 @@ function ProfilePage() {
 
     return [
       { 
-        label: "Completed", 
+        label: t("profile.completed"), 
         value: watched, 
         icon: FiCheckCircle, 
         gradient: "from-emerald-500/20 to-emerald-600/10",
@@ -245,7 +248,7 @@ function ProfilePage() {
         progress: total > 0 ? (watched / total) * 100 : 0,
       },
       { 
-        label: "Watching", 
+        label: t("profile.watching"), 
         value: watching, 
         icon: FiPlayCircle, 
         gradient: "from-blue-500/20 to-blue-600/10",
@@ -255,7 +258,7 @@ function ProfilePage() {
         progress: total > 0 ? (watching / total) * 100 : 0,
       },
       { 
-        label: "Plan to Watch", 
+        label: t("profile.planToWatch"), 
         value: plan, 
         icon: FiHeart, 
         gradient: "from-amber-500/20 to-amber-600/10",
@@ -265,7 +268,7 @@ function ProfilePage() {
         progress: total > 0 ? (plan / total) * 100 : 0,
       },
       { 
-        label: "Favorites", 
+        label: t("profile.favorites"), 
         value: favorites, 
         icon: FiStar, 
         gradient: "from-rose-500/20 to-rose-600/10",
@@ -275,7 +278,7 @@ function ProfilePage() {
         progress: total > 0 ? (favorites / total) * 100 : 0,
       },
     ];
-  }, [doramas, favoriteIds]);
+  }, [doramas, favoriteIds, t]);
 
   return (
     <div className="theme-page min-h-screen">
@@ -318,7 +321,7 @@ function ProfilePage() {
                 className="theme-soft theme-text-secondary inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-300 hover:border-white/20 hover:bg-white/10 hover:text-[var(--text-primary)] group"
               >
                 <FiArrowLeft className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1" />
-                <span>Back to Dashboard</span>
+                <span>{t("profile.backToDashboard")}</span>
               </Link>
             </motion.div>
 
@@ -330,10 +333,10 @@ function ProfilePage() {
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.1 }}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/20 bg-violet-500/10 px-2.5 py-1 text-[11px] font-semibold text-violet-300"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/20 bg-violet-500/10 px-2.5 py-1 text-[11px] font-semibold text-violet-500 dark:text-violet-300"
                   >
                     <FiUser className="w-3 h-3" />
-                    Profile
+                    {t("profile.profile")}
                   </motion.span>
                   <motion.span
                     initial={{ opacity: 0, scale: 0.8 }}
@@ -345,7 +348,7 @@ function ProfilePage() {
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                       <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
                     </span>
-                    Active
+                    {t("profile.active")}
                   </motion.span>
                   <motion.span
                     initial={{ opacity: 0, scale: 0.8 }}
@@ -354,7 +357,7 @@ function ProfilePage() {
                     className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/20 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-500"
                   >
                     <FiTrendingUp className="w-3 h-3" />
-                    {doramas.length} Doramas
+                    {t("profile.doramasCount", { count: doramas.length })}
                   </motion.span>
                 </div>
 
@@ -365,7 +368,7 @@ function ProfilePage() {
                   className="theme-text font-serif text-2xl font-bold tracking-tight sm:text-5xl lg:text-6xl"
                 >
                   <span className="bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-                    {user?.name ?? "Profile"}
+                    {user?.name ?? t("profile.profile")}
                   </span>
                 </motion.h1>
                 
@@ -375,7 +378,7 @@ function ProfilePage() {
                   transition={{ delay: 0.25 }}
                   className="theme-text-secondary max-w-2xl text-sm font-light leading-relaxed sm:text-lg"
                 >
-                  Manage your profile settings, update personal information, and track your dorama journey
+                  {t("profile.manageProfile")}
                 </motion.p>
               </div>
 
@@ -391,7 +394,7 @@ function ProfilePage() {
                   <FiMail className="text-white w-4 h-4" />
                 </div>
                 <div>
-                  <p className="theme-text-muted text-xs">Email</p>
+                  <p className="theme-text-muted text-xs">{t("common.email")}</p>
                   <p className="theme-text break-all text-sm font-medium sm:break-normal">{user?.email}</p>
                 </div>
               </motion.div>
@@ -406,17 +409,21 @@ function ProfilePage() {
             >
               <div className="theme-text-muted flex items-center gap-2 text-sm">
                 <FiCalendar className="w-4 h-4 text-violet-400" />
-                <span>Joined {user?.created_at ? new Date(user.created_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : "N/A"}</span>
+                <span>
+                  {t("profile.joined", {
+                    date: user?.created_at ? formatDate(user.created_at, i18n.language) : t("common.notAvailable"),
+                  })}
+                </span>
               </div>
               <div className="hidden h-6 w-px bg-white/10 sm:block" />
               <div className="theme-text-muted flex items-center gap-2 text-sm">
                 <FiBarChart2 className="w-4 h-4 text-emerald-400" />
-                <span>{doramas.length} total entries</span>
+                <span>{t("profile.totalEntries", { count: doramas.length })}</span>
               </div>
               <div className="hidden h-6 w-px bg-white/10 sm:block" />
               <div className="theme-text-muted flex items-center gap-2 text-sm">
                 <FiRefreshCw className="w-4 h-4 text-blue-400" />
-                <span>Updated {new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+                <span>{t("profile.updated", { date: formatDate(new Date().toISOString(), i18n.language) })}</span>
               </div>
             </motion.div>
           </div>
@@ -445,7 +452,7 @@ function ProfilePage() {
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="rounded-2xl border border-rose-400/20 bg-rose-500/10 px-5 py-4 text-sm text-rose-200 backdrop-blur-sm"
+              className="rounded-2xl border border-rose-400/20 bg-rose-500/10 px-5 py-4 text-sm text-rose-700 backdrop-blur-sm dark:text-rose-200"
             >
               <div className="flex items-center gap-2">
                 <FiActivity className="w-4 h-4 text-rose-400" />
@@ -467,8 +474,8 @@ function ProfilePage() {
             passwordForm={passwordForm}
             profileError={profileMutation.isError ? getErrorMessage(profileMutation.error) : null}
             passwordError={passwordMutation.isError ? getErrorMessage(passwordMutation.error) : null}
-            profileSuccess={profileMutation.isSuccess ? "Profile updated successfully!" : null}
-            passwordSuccess={passwordMutation.isSuccess ? "Password changed successfully!" : null}
+            profileSuccess={profileMutation.isSuccess ? t("profile.profileUpdated") : null}
+            passwordSuccess={passwordMutation.isSuccess ? t("profile.passwordUpdated") : null}
             isProfileSubmitting={profileMutation.isPending}
             isPasswordSubmitting={passwordMutation.isPending}
             isAvatarSubmitting={avatarMutation.isPending || removeAvatarMutation.isPending}

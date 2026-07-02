@@ -1,6 +1,7 @@
 import { startTransition, useDeferredValue, useEffect, useRef, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { FiPlus, FiStar, FiCheckCircle, FiPlayCircle, FiBookmark, FiFilter, FiX, FiTrendingUp, FiClock, FiArrowUp, FiRefreshCw } from "react-icons/fi";
 import { getErrorMessage } from "../../api/auth";
 import {
@@ -22,7 +23,7 @@ import DoramaGrid from "../../components/dashboard/DoramaGrid";
 import PaginationControls from "../../components/dashboard/PaginationControls";
 import SpotlightPanel from "../../components/dashboard/SpotlightPanel";
 import type { DashboardSort } from "../../components/dashboard/dashboardUtils";
-import { STATUS_META, formatRating, sortDoramas } from "../../components/dashboard/dashboardUtils";
+import { formatRating, getStatusLabel, sortDoramas } from "../../components/dashboard/dashboardUtils";
 import useFavoriteDoramas from "../../hooks/useFavoriteDoramas";
 import useContextPro from "../../hooks/useContextPro";
 import type { Dorama, DoramaPayload, DoramaStatus } from "../../types/types";
@@ -62,26 +63,6 @@ const sectionVariants = {
   animate: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.25, 0.4, 0.25, 1] as [number, number, number, number] } },
 };
 
-const mobileSortOptions: Array<{
-  value: DashboardSort;
-  label: string;
-  icon: typeof FiClock;
-}> = [
-  { value: "recent", label: "Recent", icon: FiClock },
-  { value: "rating", label: "Rating", icon: FiStar },
-  { value: "rewatch", label: "Rewatch", icon: FiRefreshCw },
-  { value: "title", label: "A-Z", icon: FiArrowUp },
-];
-
-const mobileStatusOptions: Array<{ value: DoramaStatus | "all"; label: string }> = [
-  { value: "all", label: "All Doramas" },
-  { value: "watching", label: STATUS_META.watching.label },
-  { value: "completed", label: STATUS_META.completed.label },
-  { value: "plan_to_watch", label: STATUS_META.plan_to_watch.label },
-  { value: "on_hold", label: STATUS_META.on_hold.label },
-  { value: "dropped", label: STATUS_META.dropped.label },
-];
-
 function MobileStatCard({
   label,
   value,
@@ -95,6 +76,7 @@ function MobileStatCard({
   iconClassName: string;
   className?: string;
 }) {
+  const { t } = useTranslation();
   return (
     <div className={`theme-panel relative overflow-hidden rounded-[28px] border p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] ${className}`}>
       <div className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-white/[0.03] blur-2xl" />
@@ -102,7 +84,7 @@ function MobileStatCard({
         <div className="min-w-0">
           <p className="theme-text-muted text-[11px] font-medium uppercase tracking-[0.2em]">{label}</p>
           <p className="theme-text mt-3 text-4xl font-semibold leading-none">{value}</p>
-          <p className="theme-text-subtle mt-2 text-xs">Your progress</p>
+          <p className="theme-text-subtle mt-2 text-xs">{t("dashboard.yourProgress")}</p>
         </div>
         <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-[24px] shadow-lg ${iconClassName}`}>
           <Icon className="h-6 w-6 text-white" />
@@ -117,6 +99,7 @@ function MobilePosterCard({
 }: {
   dorama: Dorama;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="w-[140px] shrink-0 space-y-2.5">
       <div className="theme-panel overflow-hidden rounded-2xl border shadow-xl">
@@ -135,8 +118,8 @@ function MobilePosterCard({
       </div>
       <div className="space-y-1">
         <p className="theme-text line-clamp-2 text-sm font-medium">{dorama.title}</p>
-        <p className="theme-text-muted text-xs">{STATUS_META[dorama.status].label}</p>
-        <div className="flex items-center gap-1 text-xs font-medium text-violet-300">
+        <p className="theme-text-muted text-xs">{getStatusLabel(dorama.status, t)}</p>
+        <div className="flex items-center gap-1 text-xs font-medium text-violet-500 dark:text-violet-300">
           <FiStar className="h-3 w-3 fill-current" />
           <span>{formatRating(dorama.rating)}</span>
         </div>
@@ -146,6 +129,7 @@ function MobilePosterCard({
 }
 
 function DashboardPage() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const {
     state: { user, isLoggingOut },
@@ -175,9 +159,24 @@ function DashboardPage() {
     syncFavorites,
   } = useFavoriteDoramas(user?.id);
   const mobileListRef = useRef<HTMLDivElement | null>(null);
+  const mobileSortOptions: Array<{ value: DashboardSort; label: string; icon: typeof FiClock }> = [
+    { value: "recent", label: t("common.recent"), icon: FiClock },
+    { value: "rating", label: t("common.rating"), icon: FiStar },
+    { value: "rewatch", label: t("common.rewatch"), icon: FiRefreshCw },
+    { value: "title", label: "A-Z", icon: FiArrowUp },
+  ];
+  const mobileStatusOptions: Array<{ value: DoramaStatus | "all"; label: string }> = [
+    { value: "all", label: t("status.allDoramas") },
+    { value: "watching", label: t("status.watching") },
+    { value: "completed", label: t("status.completed") },
+    { value: "plan_to_watch", label: t("status.plan_to_watch") },
+    { value: "on_hold", label: t("status.on_hold") },
+    { value: "dropped", label: t("status.dropped") },
+  ];
 
   const doramasQuery = useQuery({
     queryKey: ["doramas", "list", deferredSearch, activeStatus, activeSort, page],
+    placeholderData: keepPreviousData,
     queryFn: () =>
       getDoramas({
         search: deferredSearch.trim() || undefined,
@@ -269,7 +268,7 @@ function DashboardPage() {
   const rewatchCount = doramas.filter((item) => item.watched_count > 1).length;
   const editingDorama = editingId !== null ? doramas.find((item) => item.id === editingId) ?? null : null;
   const continueWatchingDoramas = sortDoramas(
-    doramas.filter((item) => item.status === "watching" || item.status === "completed"),
+    doramas.filter((item) => item.status === "watching"),
     "recent"
   ).slice(0, 6);
   const selectedDorama =
@@ -406,7 +405,7 @@ function DashboardPage() {
                   exit={{ opacity: 0 }}
                   onClick={() => setIsMobileFiltersOpen(false)}
                   className="theme-overlay fixed inset-0 z-40 backdrop-blur-sm"
-                  aria-label="Close filters"
+                  aria-label={t("dashboard.closeFilters")}
                 />
                 <motion.aside
                   initial={{ x: "-100%" }}
@@ -422,12 +421,12 @@ function DashboardPage() {
                     <div className="flex items-start justify-between gap-4">
                       <div className="space-y-3">
                         <span className="inline-flex items-center rounded-full border border-violet-400/20 bg-violet-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-violet-500">
-                          Filters
+                          {t("dashboard.filters")}
                         </span>
                         <div>
-                          <h2 className="theme-text text-4xl font-semibold tracking-tight">Browse doramas</h2>
+                          <h2 className="theme-text text-4xl font-semibold tracking-tight">{t("dashboard.mobileFiltersTitle")}</h2>
                           <p className="theme-text-muted mt-2 text-sm leading-6">
-                            Pick a status and sorting style to find what you want faster.
+                            {t("dashboard.mobileFiltersSubtitle")}
                           </p>
                         </div>
                       </div>
@@ -444,14 +443,14 @@ function DashboardPage() {
                       <div className="theme-soft rounded-[28px] border p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
                         <div className="theme-text-muted flex items-center gap-2">
                           <FiTrendingUp className="h-4 w-4 text-violet-500" />
-                          <span className="text-xs uppercase tracking-[0.22em]">Results</span>
+                          <span className="text-xs uppercase tracking-[0.22em]">{t("common.results")}</span>
                         </div>
                         <p className="theme-text mt-3 text-3xl font-semibold">{totalFilteredItems}</p>
                       </div>
                       <div className="theme-soft rounded-[28px] border p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
                         <div className="theme-text-muted flex items-center gap-2">
                           <FiFilter className="h-4 w-4 text-violet-500" />
-                          <span className="text-xs uppercase tracking-[0.22em]">Active</span>
+                          <span className="text-xs uppercase tracking-[0.22em]">{t("dashboard.active")}</span>
                         </div>
                         <p className="theme-text mt-3 text-3xl font-semibold">{activeMobileFilterCount}</p>
                       </div>
@@ -459,8 +458,8 @@ function DashboardPage() {
 
                     <div className="theme-soft mt-7 rounded-[32px] border p-4">
                       <div className="mb-4 flex items-center justify-between">
-                        <p className="theme-text-subtle text-xs font-semibold uppercase tracking-[0.28em]">Status</p>
-                        <span className="theme-text-subtle text-xs">Choose one</span>
+                        <p className="theme-text-subtle text-xs font-semibold uppercase tracking-[0.28em]">{t("common.status")}</p>
+                        <span className="theme-text-subtle text-xs">{t("dashboard.chooseOne")}</span>
                       </div>
                       <div className="grid grid-cols-1 gap-3">
                         {mobileStatusOptions.map((option) => {
@@ -473,7 +472,7 @@ function DashboardPage() {
                               className={`flex items-center justify-between rounded-[24px] border px-4 py-4 text-left transition-all ${
                                 isActive
                                   ? "border-violet-400/40 bg-[linear-gradient(135deg,rgba(91,33,182,0.42),rgba(124,58,237,0.18))] text-white shadow-[0_18px_40px_rgba(91,33,182,0.22)]"
-                                  : "border-[var(--panel-border)] bg-[rgba(255,255,255,0.72)] text-[var(--text-secondary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:bg-slate-900/60 dark:text-slate-300 dark:shadow-none"
+                                  : "border-[var(--panel-border)] bg-[rgba(255,255,255,0.72)] text-[var(--text-secondary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:bg-slate-900/60 dark:text-slate-500 dark:bg-white dark:shadow-none"
                               }`}
                             >
                               <span className="text-base font-medium">{option.label}</span>
@@ -490,8 +489,8 @@ function DashboardPage() {
 
                     <div className="theme-soft mt-6 rounded-[32px] border p-4">
                       <div className="mb-4 flex items-center justify-between">
-                        <p className="theme-text-subtle text-xs font-semibold uppercase tracking-[0.28em]">Sort By</p>
-                        <span className="theme-text-subtle text-xs">Choose one</span>
+                        <p className="theme-text-subtle text-xs font-semibold uppercase tracking-[0.28em]">{t("dashboard.sortBy")}</p>
+                        <span className="theme-text-subtle text-xs">{t("dashboard.chooseOne")}</span>
                       </div>
                       <div className="grid grid-cols-1 gap-3">
                         {mobileSortOptions.map((option) => {
@@ -505,7 +504,7 @@ function DashboardPage() {
                               className={`flex items-center justify-between rounded-[24px] border px-4 py-4 text-left transition-all ${
                                 isActive
                                   ? "border-violet-400/40 bg-[linear-gradient(135deg,rgba(91,33,182,0.42),rgba(124,58,237,0.18))] text-white shadow-[0_18px_40px_rgba(91,33,182,0.22)]"
-                                  : "border-[var(--panel-border)] bg-[rgba(255,255,255,0.72)] text-[var(--text-secondary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:bg-slate-900/60 dark:text-slate-300 dark:shadow-none"
+                                  : "border-[var(--panel-border)] bg-[rgba(255,255,255,0.72)] text-[var(--text-secondary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:bg-white dark:text-slate-500 dark:shadow-none"
                               }`}
                             >
                               <span className="flex items-center gap-3">
@@ -533,14 +532,14 @@ function DashboardPage() {
                         onClick={resetMobileFilters}
                         className="theme-soft theme-text-secondary flex-1 rounded-2xl border px-4 py-3 text-sm font-medium hover:text-[var(--text-primary)]"
                       >
-                        Reset
+                        {t("dashboard.reset")}
                       </button>
                       <button
                         type="button"
                         onClick={() => setIsMobileFiltersOpen(false)}
                         className="flex-1 rounded-2xl bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/25"
                       >
-                        Apply
+                        {t("dashboard.apply")}
                       </button>
                     </div>
                   </div>
@@ -551,28 +550,28 @@ function DashboardPage() {
 
           <div className="space-y-2 px-1">
             <h1 className="theme-text text-[2rem] font-semibold tracking-tight">
-              Hello, {user?.name ?? "Muslima"}! <span className="text-violet-300">👋</span>
+              {t("dashboard.hello", { name: user?.name ?? t("profile.profile") })} <span className="text-violet-300">👋</span>
             </h1>
             <p className="theme-text-muted text-sm">
-              Track your K-Dramas, rate and review them.
+              {t("dashboard.heroSubtitle")}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <MobileStatCard
-              label="Watched"
+              label={t("status.completed")}
               value={completedCount}
               icon={FiCheckCircle}
               iconClassName="bg-violet-500/90"
             />
             <MobileStatCard
-              label="Watching"
+              label={t("status.watching")}
               value={watchingCount}
               icon={FiPlayCircle}
               iconClassName="bg-sky-500/90"
             />
             <MobileStatCard
-              label="Planned"
+              label={t("status.plan_to_watch")}
               value={planCount}
               icon={FiBookmark}
               iconClassName="bg-amber-500/90"
@@ -580,27 +579,25 @@ function DashboardPage() {
             />
           </div>
 
-          <div className="space-y-3">
-            <div className="flex items-center justify-between px-1">
-              <h2 className="theme-text text-xl font-semibold">Continue Watching</h2>
-              <button
-                type="button"
-                onClick={() => focusMobileList("watching", "recent")}
-                className="text-sm font-medium text-violet-300"
-              >
-                See all
-              </button>
+          {continueWatchingDoramas.length ? (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between px-1">
+                <h2 className="theme-text text-xl font-semibold">{t("dashboard.continueWatching")}</h2>
+                <button
+                  type="button"
+                  onClick={() => focusMobileList("watching", "recent")}
+                  className="text-sm font-medium text-violet-500 dark:text-violet-300"
+                >
+                  {t("dashboard.seeAll")}
+                </button>
+              </div>
+              <div className="-mx-3 flex gap-3 overflow-x-auto px-3 pb-1">
+                {continueWatchingDoramas.map((dorama) => (
+                  <MobilePosterCard key={`continue-${dorama.id}`} dorama={dorama} />
+                ))}
+              </div>
             </div>
-            <div className="-mx-3 flex gap-3 overflow-x-auto px-3 pb-1">
-              {continueWatchingDoramas.length ? (
-                continueWatchingDoramas.map((dorama) => <MobilePosterCard key={`continue-${dorama.id}`} dorama={dorama} />)
-              ) : (
-                <div className="theme-soft theme-text-muted rounded-2xl border border-dashed p-5 text-sm">
-                  Add doramas to start your list.
-                </div>
-              )}
-            </div>
-          </div>
+          ) : null}
 
           <div ref={mobileListRef} className="space-y-4">
             <div className="theme-panel-strong flex items-center gap-3 rounded-[30px] border p-3.5 shadow-2xl backdrop-blur-xl">
@@ -608,7 +605,7 @@ function DashboardPage() {
                 type="button"
                 onClick={() => setIsMobileFiltersOpen(true)}
                 className="relative flex h-13 w-13 shrink-0 items-center justify-center rounded-[24px] border border-violet-400/25 bg-gradient-to-br from-violet-500/18 to-fuchsia-500/10 text-violet-500 shadow-[0_14px_30px_rgba(139,92,246,0.14)] transition-all duration-300 hover:border-violet-400/40 hover:shadow-[0_18px_34px_rgba(139,92,246,0.2)]"
-                aria-label="Open filters"
+                aria-label={t("dashboard.openFilters")}
               >
                 <FiFilter className="h-5 w-5" />
                 {activeMobileFilterCount > 0 ? (
@@ -619,19 +616,19 @@ function DashboardPage() {
               </button>
 
               <div className="min-w-0 flex-1">
-                <p className="theme-text-subtle text-[11px] font-semibold uppercase tracking-[0.28em]">Current view</p>
+                <p className="theme-text-subtle text-[11px] font-semibold uppercase tracking-[0.28em]">{t("dashboard.currentView")}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center rounded-full border border-[var(--panel-border)] bg-[rgba(255,255,255,0.72)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:bg-white/5 dark:text-slate-200 dark:shadow-none">
-                    {activeStatus === "all" ? "All Doramas" : STATUS_META[activeStatus].label}
+                  <span className="inline-flex items-center rounded-full border border-[var(--panel-border)] bg-[rgba(255,255,255,0.72)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:bg-white/5 dark:text-slate-500 dark:shadow-none">
+                    {activeStatus === "all" ? t("status.allDoramas") : getStatusLabel(activeStatus, t)}
                   </span>
-                  <span className="inline-flex items-center rounded-full border border-[var(--panel-border)] bg-[rgba(255,255,255,0.72)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:bg-white/5 dark:text-slate-200 dark:shadow-none">
-                    {mobileSortOptions.find((option) => option.value === activeSort)?.label ?? "Recent"}
+                  <span className="inline-flex items-center rounded-full border border-[var(--panel-border)] bg-[rgba(255,255,255,0.72)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:bg-white/5 dark:text-slate-500 dark:shadow-none">
+                    {mobileSortOptions.find((option) => option.value === activeSort)?.label ?? t("common.recent")}
                   </span>
                 </div>
               </div>
 
               <div className="min-w-[102px] rounded-[24px] border border-[var(--panel-border)] bg-[rgba(255,255,255,0.76)] px-3.5 py-2.5 text-right shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:bg-white/5 dark:shadow-none">
-                <p className="theme-text-subtle text-[11px] uppercase tracking-[0.24em]">Results</p>
+                <p className="theme-text-subtle text-[11px] uppercase tracking-[0.24em]">{t("common.results")}</p>
                 <p className="theme-text text-[2rem] font-semibold leading-none">{totalFilteredItems}</p>
               </div>
             </div>
@@ -662,7 +659,7 @@ function DashboardPage() {
         <div className="hidden gap-5 lg:grid xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-8">
           <div className="space-y-5 sm:space-y-6">
             <DashboardHero
-              userName={user?.name ?? "Muslima"}
+              userName={user?.name ?? t("profile.profile")}
               completedCount={completedCount}
               watchingCount={watchingCount}
               planCount={planCount}
@@ -716,7 +713,7 @@ function DashboardPage() {
                   >
                     <FiPlus className="w-4 h-4" />
                   </motion.span>
-                  <span>Add New Dorama</span>
+                  <span>{t("dashboard.addNewDorama")}</span>
                   <FiStar className="w-3.5 h-3.5 text-yellow-200 fill-yellow-200" />
                 </span>
               </motion.button>
@@ -732,7 +729,7 @@ function DashboardPage() {
                   className="relative overflow-hidden rounded-[28px] border border-rose-400/20 bg-gradient-to-br from-rose-500/10 to-rose-600/5 p-5 backdrop-blur-sm"
                 >
                   <div className="absolute -top-10 -right-10 h-20 w-20 rounded-full bg-rose-500/20 blur-2xl" />
-                  <div className="relative flex items-center gap-3 text-rose-100">
+                  <div className="relative flex items-center gap-3 text-rose-700 dark:text-rose-100">
                     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-rose-500/20 text-lg">⚠️</span>
                     <p className="text-sm font-medium">
                       {getErrorMessage(doramasQuery.error ?? doramasOverviewQuery.error)}
@@ -818,10 +815,10 @@ function DashboardPage() {
 
       <ConfirmDialog
         open={pendingDeleteId !== null}
-        title="Doramani o‘chirmoqchimisiz?"
-        description={`"${pendingDeleteDorama?.title ?? "Bu dorama"}" rostdan ham o‘chirilsinmi? Bu amalni ortga qaytarib bo‘lmaydi.`}
-        confirmLabel="Ha, o‘chirish"
-        cancelLabel="Bekor qilish"
+        title={t("dashboard.deleteTitle")}
+        description={t("dashboard.deleteDescription", { title: pendingDeleteDorama?.title ?? t("dashboard.doramaFallback") })}
+        confirmLabel={t("common.delete")}
+        cancelLabel={t("common.cancel")}
         isDestructive
         isLoading={deleteDoramaMutation.isPending}
         onCancel={() => setPendingDeleteId(null)}

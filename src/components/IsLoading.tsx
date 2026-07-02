@@ -1,4 +1,5 @@
 import DecorativeSymbols, { type DecorativeSymbolItem } from "./DecorativeSymbols";
+import { useTranslation } from "react-i18next";
 
 const loadingSymbols: DecorativeSymbolItem[] = [
   { emoji: "✦", x: "10%", y: "16%", delay: "0.5s", size: 14, opacity: 0.35 },
@@ -8,6 +9,8 @@ const loadingSymbols: DecorativeSymbolItem[] = [
 ];
 
 function IsLoading() {
+  const { t } = useTranslation();
+
   return (
     <div className="theme-page relative min-h-screen overflow-hidden">
       <DecorativeSymbols items={loadingSymbols} />
@@ -22,8 +25,8 @@ function IsLoading() {
             <div className="absolute h-7 w-7 rounded-full bg-gradient-to-br from-violet-500/20 to-sky-500/20 blur-sm" />
           </div>
 
-          <p className="theme-text mt-5 text-lg font-semibold tracking-tight">Loading your space</p>
-          <p className="theme-text-muted mt-2 text-sm">Please wait a moment...</p>
+          <p className="theme-text mt-5 text-lg font-semibold tracking-tight">{t("common.loadingSpace")}</p>
+          <p className="theme-text-muted mt-2 text-sm">{t("common.loadingWait")}</p>
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { startTransition, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { FiHeart, FiPlus, FiStar, FiFilter, FiX, FiClock, FiArrowUp, FiRefreshCw } from "react-icons/fi";
 import { getErrorMessage } from "../../api/auth";
 import {
@@ -19,7 +20,7 @@ import DoramaGrid from "../../components/dashboard/DoramaGrid";
 import PaginationControls from "../../components/dashboard/PaginationControls";
 import SpotlightPanel from "../../components/dashboard/SpotlightPanel";
 import type { DashboardSort } from "../../components/dashboard/dashboardUtils";
-import { STATUS_META, sortDoramas } from "../../components/dashboard/dashboardUtils";
+import { getStatusLabel, sortDoramas } from "../../components/dashboard/dashboardUtils";
 import useFavoriteDoramas from "../../hooks/useFavoriteDoramas";
 import useContextPro from "../../hooks/useContextPro";
 import type { Dorama, DoramaPayload, DoramaStatus } from "../../types/types";
@@ -37,27 +38,8 @@ const initialDoramaForm: DoramaPayload = {
   watched_count: undefined,
 };
 
-const mobileSortOptions: Array<{
-  value: DashboardSort;
-  label: string;
-  icon: typeof FiClock;
-}> = [
-  { value: "recent", label: "Recent", icon: FiClock },
-  { value: "rating", label: "Rating", icon: FiStar },
-  { value: "rewatch", label: "Rewatch", icon: FiRefreshCw },
-  { value: "title", label: "A-Z", icon: FiArrowUp },
-];
-
-const mobileStatusOptions: Array<{ value: DoramaStatus | "all"; label: string }> = [
-  { value: "all", label: "All Favorites" },
-  { value: "watching", label: STATUS_META.watching.label },
-  { value: "completed", label: STATUS_META.completed.label },
-  { value: "plan_to_watch", label: STATUS_META.plan_to_watch.label },
-  { value: "on_hold", label: STATUS_META.on_hold.label },
-  { value: "dropped", label: STATUS_META.dropped.label },
-];
-
 function FavoritesPage() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const {
     state: { user, isLoggingOut },
@@ -78,6 +60,20 @@ function FavoritesPage() {
   const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
   const [isCreateHovered, setIsCreateHovered] = useState(false);
+  const mobileSortOptions: Array<{ value: DashboardSort; label: string; icon: typeof FiClock }> = [
+    { value: "recent", label: t("common.recent"), icon: FiClock },
+    { value: "rating", label: t("common.rating"), icon: FiStar },
+    { value: "rewatch", label: t("common.rewatch"), icon: FiRefreshCw },
+    { value: "title", label: "A-Z", icon: FiArrowUp },
+  ];
+  const mobileStatusOptions: Array<{ value: DoramaStatus | "all"; label: string }> = [
+    { value: "all", label: t("status.allFavorites") },
+    { value: "watching", label: t("status.watching") },
+    { value: "completed", label: t("status.completed") },
+    { value: "plan_to_watch", label: t("status.plan_to_watch") },
+    { value: "on_hold", label: t("status.on_hold") },
+    { value: "dropped", label: t("status.dropped") },
+  ];
 
   const {
     favoriteIds,
@@ -298,13 +294,13 @@ function FavoritesPage() {
                   <div className="relative flex-1 overflow-y-auto px-5 pb-32 pt-6">
                     <div className="flex items-start justify-between gap-4">
                       <div className="space-y-3">
-                        <span className="inline-flex items-center rounded-full border border-rose-400/20 bg-rose-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-rose-200">
-                          Favorites
+                        <span className="inline-flex items-center rounded-full border border-rose-400/20 bg-rose-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-rose-600 dark:text-rose-200">
+                          {t("nav.favorites")}
                         </span>
                         <div>
-                          <h2 className="theme-text text-4xl font-semibold tracking-tight">Your saved list</h2>
+                          <h2 className="theme-text text-4xl font-semibold tracking-tight">{t("favorites.yourSavedList")}</h2>
                           <p className="theme-text-muted mt-2 text-sm leading-6">
-                            Filter favorite doramas by status or change how they are sorted.
+                            {t("favorites.filtersSubtitle")}
                           </p>
                         </div>
                       </div>
@@ -321,14 +317,14 @@ function FavoritesPage() {
                       <div className="theme-soft rounded-[28px] border p-4">
                         <div className="theme-text-muted flex items-center gap-2">
                           <FiHeart className="h-4 w-4 text-rose-300" />
-                          <span className="text-xs uppercase tracking-[0.22em]">Saved</span>
+                          <span className="text-xs uppercase tracking-[0.22em]">{t("favorites.saved")}</span>
                         </div>
                         <p className="theme-text mt-3 text-3xl font-semibold">{favoriteCount}</p>
                       </div>
                       <div className="theme-soft rounded-[28px] border p-4">
                         <div className="theme-text-muted flex items-center gap-2">
                           <FiFilter className="h-4 w-4 text-rose-300" />
-                          <span className="text-xs uppercase tracking-[0.22em]">Active</span>
+                          <span className="text-xs uppercase tracking-[0.22em]">{t("dashboard.active")}</span>
                         </div>
                         <p className="theme-text mt-3 text-3xl font-semibold">{activeMobileFilterCount}</p>
                       </div>
@@ -336,8 +332,8 @@ function FavoritesPage() {
 
                     <div className="theme-soft mt-7 rounded-[32px] border p-4">
                       <div className="mb-4 flex items-center justify-between">
-                        <p className="theme-text-subtle text-xs font-semibold uppercase tracking-[0.28em]">Status</p>
-                        <span className="theme-text-subtle text-xs">Choose one</span>
+                        <p className="theme-text-subtle text-xs font-semibold uppercase tracking-[0.28em]">{t("common.status")}</p>
+                        <span className="theme-text-subtle text-xs">{t("dashboard.chooseOne")}</span>
                       </div>
                       <div className="grid gap-3">
                         {mobileStatusOptions.map((option) => {
@@ -366,8 +362,8 @@ function FavoritesPage() {
 
                     <div className="theme-soft mt-6 rounded-[32px] border p-4">
                       <div className="mb-4 flex items-center justify-between">
-                        <p className="theme-text-subtle text-xs font-semibold uppercase tracking-[0.28em]">Sort By</p>
-                        <span className="theme-text-subtle text-xs">Choose one</span>
+                        <p className="theme-text-subtle text-xs font-semibold uppercase tracking-[0.28em]">{t("dashboard.sortBy")}</p>
+                        <span className="theme-text-subtle text-xs">{t("dashboard.chooseOne")}</span>
                       </div>
                       <div className="grid gap-3">
                         {mobileSortOptions.map((option) => {
@@ -408,14 +404,14 @@ function FavoritesPage() {
                         onClick={resetMobileFilters}
                         className="theme-soft theme-text-secondary flex-1 rounded-2xl border px-4 py-3 text-sm font-medium"
                       >
-                        Reset
+                        {t("dashboard.reset")}
                       </button>
                       <button
                         type="button"
                         onClick={() => setIsMobileFiltersOpen(false)}
                         className="flex-1 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-fuchsia-500 px-4 py-3 text-sm font-semibold text-white"
                       >
-                        Apply
+                        {t("dashboard.apply")}
                       </button>
                     </div>
                   </div>
@@ -428,29 +424,29 @@ function FavoritesPage() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <span className="inline-flex items-center gap-2 rounded-full border border-rose-400/20 bg-rose-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-rose-400">
-                  Favorites
+                  {t("nav.favorites")}
                 </span>
-                <h1 className="theme-text mt-4 text-3xl font-semibold tracking-tight sm:text-[2.2rem]">Your favorite doramas</h1>
+                <h1 className="theme-text mt-4 text-3xl font-semibold tracking-tight sm:text-[2.2rem]">{t("favorites.title")}</h1>
                 <p className="theme-text-secondary mt-2 max-w-sm text-[15px] leading-7">
-                  Everything you saved in one dedicated page, cleaner on both mobile and desktop.
+                  {t("favorites.subtitle")}
                 </p>
               </div>
-              <div className="flex h-14 w-14 items-center justify-center rounded-[26px] bg-gradient-to-br from-rose-500/30 to-fuchsia-500/25 text-rose-200">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-rose-500/30 to-fuchsia-500/25 text-rose-600 dark:text-rose-500">
                 <FiHeart className="h-6 w-6 fill-current" />
               </div>
             </div>
 
             <div className="mt-5 grid grid-cols-3 gap-3">
               <div className="theme-soft rounded-2xl border p-3">
-                <p className="theme-text-secondary text-xs font-semibold uppercase tracking-[0.16em]">Saved</p>
+                <p className="theme-text-secondary text-xs font-semibold uppercase tracking-[0.16em]">{t("favorites.saved")}</p>
                 <p className="theme-text mt-1 text-[2rem] font-semibold leading-none">{favoriteCount}</p>
               </div>
               <div className="theme-soft rounded-2xl border p-3">
-                <p className="theme-text-secondary text-xs font-semibold uppercase tracking-[0.16em]">Watched</p>
+                <p className="theme-text-secondary text-xs font-semibold uppercase tracking-[0.16em]">{t("favorites.watched")}</p>
                 <p className="theme-text mt-1 text-[2rem] font-semibold leading-none">{favoriteCompletedCount}</p>
               </div>
               <div className="theme-soft rounded-2xl border p-3">
-                <p className="theme-text-secondary text-xs font-semibold uppercase tracking-[0.16em]">Avg</p>
+                <p className="theme-text-secondary text-xs font-semibold uppercase tracking-[0.16em]">{t("favorites.avg")}</p>
                 <p className="theme-text mt-1 text-[2rem] font-semibold leading-none">{favoriteAverageRating ? `${favoriteAverageRating}` : "-"}</p>
               </div>
             </div>
@@ -471,18 +467,18 @@ function FavoritesPage() {
                 ) : null}
               </button>
               <div className="min-w-0 flex-1">
-                <p className="theme-text-subtle text-[11px] font-semibold uppercase tracking-[0.28em]">Current view</p>
+                <p className="theme-text-subtle text-[11px] font-semibold uppercase tracking-[0.28em]">{t("dashboard.currentView")}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className="inline-flex rounded-full border border-[var(--panel-border)] bg-[rgba(255,255,255,0.72)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:bg-white/5 dark:text-slate-200 dark:shadow-none">
-                    {activeStatus === "all" ? "All Favorites" : STATUS_META[activeStatus].label}
+                  <span className="inline-flex rounded-full border border-[var(--panel-border)] bg-[rgba(255,255,255,0.72)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:bg-white/5 dark:text-slate-500 dark:shadow-none">
+                    {activeStatus === "all" ? t("status.allFavorites") : getStatusLabel(activeStatus, t)}
                   </span>
-                  <span className="inline-flex rounded-full border border-[var(--panel-border)] bg-[rgba(255,255,255,0.72)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:bg-white/5 dark:text-slate-200 dark:shadow-none">
-                    {mobileSortOptions.find((option) => option.value === activeSort)?.label ?? "Recent"}
+                  <span className="inline-flex rounded-full border border-[var(--panel-border)] bg-[rgba(255,255,255,0.72)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:bg-white/5 dark:text-slate-500 dark:shadow-none">
+                    {mobileSortOptions.find((option) => option.value === activeSort)?.label ?? t("common.recent")}
                   </span>
                 </div>
               </div>
               <div className="min-w-[102px] rounded-[24px] border border-[var(--panel-border)] bg-[rgba(255,255,255,0.76)] px-3.5 py-2.5 text-right shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:bg-white/5 dark:shadow-none">
-                <p className="theme-text-subtle text-[11px] uppercase tracking-[0.24em]">Results</p>
+                <p className="theme-text-subtle text-[11px] uppercase tracking-[0.24em]">{t("common.results")}</p>
                 <p className="theme-text text-[2rem] font-semibold leading-none">{totalFilteredItems}</p>
               </div>
             </div>
@@ -516,12 +512,12 @@ function FavoritesPage() {
               <div className="flex items-start justify-between gap-6">
                 <div className="space-y-4">
                   <span className="inline-flex items-center gap-2 rounded-full border border-rose-400/20 bg-rose-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.28em] text-rose-400">
-                    Favorites Collection
+                    {t("favorites.favoritesCollection")}
                   </span>
                   <div>
-                    <h1 className="theme-text text-5xl font-semibold tracking-tight">All your favorites in one place</h1>
+                    <h1 className="theme-text text-5xl font-semibold tracking-tight">{t("favorites.collectionTitle")}</h1>
                     <p className="theme-text-secondary mt-3 max-w-2xl text-[17px] leading-8">
-                      A dedicated page for the doramas you love most, with better filtering and a cleaner reading flow.
+                      {t("favorites.collectionSubtitle")}
                     </p>
                   </div>
                 </div>
@@ -538,22 +534,22 @@ function FavoritesPage() {
                     <motion.span animate={isCreateHovered ? { rotate: [0, -10, 10, -10, 0] } : {}}>
                       <FiPlus className="w-4 h-4" />
                     </motion.span>
-                    <span>Add New Dorama</span>
+                    <span>{t("common.addNew")} Dorama</span>
                   </span>
                 </motion.button>
               </div>
 
               <div className="mt-6 grid gap-4 md:grid-cols-3">
                 <div className="theme-soft rounded-3xl border p-5">
-                  <p className="theme-text-secondary text-sm font-medium">Favorites saved</p>
+                  <p className="theme-text-secondary text-sm font-medium">{t("favorites.saved")}</p>
                   <p className="theme-text mt-2 text-4xl font-semibold">{favoriteCount}</p>
                 </div>
                 <div className="theme-soft rounded-3xl border p-5">
-                  <p className="theme-text-secondary text-sm font-medium">Currently watching</p>
+                  <p className="theme-text-secondary text-sm font-medium">{t("favorites.currentlyWatching")}</p>
                   <p className="theme-text mt-2 text-4xl font-semibold">{favoriteWatchingCount}</p>
                 </div>
                 <div className="theme-soft rounded-3xl border p-5">
-                  <p className="theme-text-secondary text-sm font-medium">Average rating</p>
+                  <p className="theme-text-secondary text-sm font-medium">{t("favorites.averageRating")}</p>
                   <p className="theme-text mt-2 text-4xl font-semibold">{favoriteAverageRating ? `${favoriteAverageRating}/10` : "-"}</p>
                 </div>
               </div>
@@ -567,7 +563,7 @@ function FavoritesPage() {
                   exit={{ opacity: 0, y: -10, scale: 0.95 }}
                   className="rounded-[28px] border border-rose-400/20 bg-gradient-to-br from-rose-500/10 to-rose-600/5 p-5"
                 >
-                  <p className="text-sm font-medium text-rose-100">{getErrorMessage(doramasQuery.error)}</p>
+                  <p className="text-sm font-medium text-rose-700 dark:text-rose-100">{getErrorMessage(doramasQuery.error)}</p>
                 </motion.div>
               )}
             </AnimatePresence>

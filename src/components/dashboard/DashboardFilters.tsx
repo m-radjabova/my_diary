@@ -1,6 +1,7 @@
 import type { JSX } from "react";
+import { useTranslation } from "react-i18next";
 import type { DoramaStatus } from "../../types/types";
-import { STATUS_META, type DashboardSort } from "./dashboardUtils";
+import { STATUS_META, getStatusLabel, type DashboardSort } from "./dashboardUtils";
 import { DashboardFiltersSkeleton } from "./DashboardSkeletons";
 import { 
   FiGrid, 
@@ -20,12 +21,18 @@ interface DashboardFiltersProps {
   isLoading?: boolean;
 }
 
-const sortOptions: { value: DashboardSort; label: string; icon: JSX.Element }[] = [
-  { value: "recent", label: "Recent", icon: <FiClock className="w-4 h-4" /> },
-  { value: "rating", label: "Top Rated", icon: <FiStar className="w-4 h-4" /> },
-  { value: "rewatch", label: "Most Rewatched", icon: <FiRefreshCw className="w-4 h-4" /> },
-  { value: "title", label: "A-Z", icon: <FiArrowUp className="w-4 h-4" /> },
-];
+const activeStatusClassNames: Record<DoramaStatus, string> = {
+  watching:
+    "border-sky-500/45 bg-sky-500/18 text-sky-900 shadow-lg shadow-sky-500/15 ring-1 ring-sky-400/25 dark:text-dark",
+  completed:
+    "border-violet-500/45 bg-violet-500/18 text-violet-900 shadow-lg shadow-violet-500/15 ring-1 ring-violet-400/25 dark:text-dark",
+  plan_to_watch:
+    "border-amber-500/45 bg-amber-400/22 text-amber-900 shadow-lg shadow-amber-500/15 ring-1 ring-amber-400/25 dark:text-dark",
+  on_hold:
+    "border-rose-500/45 bg-rose-500/18 text-rose-900 shadow-lg shadow-rose-500/15 ring-1 ring-rose-400/25 dark:text-dark",
+  dropped:
+    "border-slate-500/45 bg-slate-400/20 text-slate-900 shadow-lg shadow-slate-500/10 ring-1 ring-slate-400/20 dark:text-dark",
+};
 
 function DashboardFilters({
   activeStatus,
@@ -35,6 +42,14 @@ function DashboardFilters({
   onSortChange,
   isLoading = false,
 }: DashboardFiltersProps) {
+  const { t } = useTranslation();
+  const sortOptions: { value: DashboardSort; label: string; icon: JSX.Element }[] = [
+    { value: "recent", label: t("common.recent"), icon: <FiClock className="w-4 h-4" /> },
+    { value: "rating", label: t("common.topRated"), icon: <FiStar className="w-4 h-4" /> },
+    { value: "rewatch", label: t("common.mostRewatched"), icon: <FiRefreshCw className="w-4 h-4" /> },
+    { value: "title", label: "A-Z", icon: <FiArrowUp className="w-4 h-4" /> },
+  ];
+
   if (isLoading) {
     return <DashboardFiltersSkeleton />;
   }
@@ -51,14 +66,14 @@ function DashboardFilters({
           <button
             type="button"
             onClick={() => onStatusChange("all")}
-            className={`group relative flex shrink-0 snap-start items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-300 sm:px-4 ${
-              activeStatus === "all"
-                ? "bg-gradient-to-r from-violet-500 to-purple-500 text-white shadow-lg shadow-violet-500/30 scale-105"
-                : "theme-soft theme-text-secondary hover:text-[var(--text-primary)] hover:scale-105 border"
-            }`}
+              className={`group relative flex shrink-0 snap-start items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-300 sm:px-4 ${
+                activeStatus === "all"
+                  ? "border-violet-500/45 bg-violet-500/18 text-violet-900 shadow-lg shadow-violet-500/15 ring-1 ring-violet-400/25 scale-105 dark:text-white"
+                  : "theme-soft theme-text-secondary hover:text-[var(--text-primary)] hover:scale-105 border"
+              }`}
           >
             <FiGrid className="w-4 h-4" />
-            All
+            {t("common.all")}
             {activeStatus === "all" && (
               <span className="absolute -top-1 -right-1 flex h-3 w-3">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75" />
@@ -74,14 +89,14 @@ function DashboardFilters({
               onClick={() => onStatusChange(status as DoramaStatus)}
               className={`group relative flex shrink-0 snap-start items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-300 sm:px-4 ${
                 activeStatus === status
-                  ? `bg-gradient-to-r ${meta.chipClassName.replace('border', '').replace('bg-', 'from-').replace('/20', '')} text-white shadow-lg scale-105`
+                  ? `${activeStatusClassNames[status as DoramaStatus]} scale-105`
                   : "theme-soft theme-text-secondary hover:text-[var(--text-primary)] hover:scale-105 border"
               }`}
             >
-              <span className={`text-lg ${activeStatus === status ? 'opacity-100' : 'opacity-50 group-hover:opacity-100'}`}>
+              <span className={`text-lg ${activeStatus === status ? "opacity-100" : "opacity-60 group-hover:opacity-100"}`}>
                 {(meta as { icon?: JSX.Element }).icon ?? '📺'}
               </span>
-              {meta.label}
+              {getStatusLabel(status as DoramaStatus, t)}
               {activeStatus === status && (
                 <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75" />
@@ -99,12 +114,12 @@ function DashboardFilters({
             <span className="theme-text text-sm font-medium">
               {resultCount}
             </span>
-            <span className="theme-text-muted text-xs">results</span>
+            <span className="theme-text-muted text-xs">{t("common.results")}</span>
           </div>
 
           <div className="relative group w-full sm:w-auto">
             <span className="theme-text-subtle pointer-events-none absolute left-12 top-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] transition-colors group-hover:text-[var(--text-muted)]">
-              Sort by
+              {t("dashboard.sortBy")}
             </span>
 
             <select

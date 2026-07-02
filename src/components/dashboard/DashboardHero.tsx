@@ -1,5 +1,6 @@
 import { FiBookmark, FiCheckCircle, FiPlayCircle, FiRefreshCw, FiTrendingUp, FiSmile } from "react-icons/fi";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { DashboardHeroSkeleton } from "./DashboardSkeletons";
 
 interface DashboardHeroProps {
@@ -19,6 +20,8 @@ function DashboardHero({
   rewatchCount,
   isLoading = false,
 }: DashboardHeroProps) {
+  const { t } = useTranslation();
+
   if (isLoading) {
     return <DashboardHeroSkeleton />;
   }
@@ -27,7 +30,7 @@ function DashboardHero({
   
   const cards = [
     {
-      title: "Completed",
+      title: t("status.completed"),
       value: completedCount,
       icon: FiCheckCircle,
       gradient: "from-emerald-500/20 to-emerald-600/10",
@@ -38,7 +41,7 @@ function DashboardHero({
       progressColor: "bg-emerald-500",
     },
     {
-      title: "Watching",
+      title: t("status.watching"),
       value: watchingCount,
       icon: FiPlayCircle,
       gradient: "from-blue-500/20 to-blue-600/10",
@@ -49,7 +52,7 @@ function DashboardHero({
       progressColor: "bg-blue-500",
     },
     {
-      title: "Plan to Watch",
+      title: t("status.plan_to_watch"),
       value: planCount,
       icon: FiBookmark,
       gradient: "from-amber-500/20 to-amber-600/10",
@@ -60,7 +63,7 @@ function DashboardHero({
       progressColor: "bg-amber-500",
     },
     {
-      title: "Rewatched",
+      title: t("common.rewatch"),
       value: rewatchCount,
       icon: FiRefreshCw,
       gradient: "from-rose-500/20 to-rose-600/10",
@@ -97,24 +100,24 @@ function DashboardHero({
         <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full bg-violet-500/20 px-3 py-1 text-xs font-semibold text-violet-300 border border-violet-500/20">
+              <span className="inline-flex items-center gap-2 rounded-full bg-violet-500/20 px-3 py-1 text-xs font-semibold text-violet-500 border border-violet-500/20">
                 <FiTrendingUp className="w-3 h-3" />
-                Personal Dashboard
+                {t("dashboard.personalDashboard")}
               </span>
-              <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-semibold text-emerald-300 border border-emerald-500/20">
+              <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-semibold text-emerald-500 border border-emerald-500/20">
                 <FiSmile className="w-3 h-3" />
-                {totalCount} Total
+                {t("dashboard.totalCount", { count: totalCount })}
               </span>
             </div>
             
             <h1 className="theme-text font-serif text-3xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
               <span className="bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-                Hello, {userName}! 👋
+                {t("dashboard.hello", { name: userName })} 👋
               </span>
             </h1>
             
             <p className="theme-text-secondary max-w-2xl text-base font-light sm:text-lg">
-              Keep your K-drama world beautifully organized and track your journey
+              {t("dashboard.organizeJourney")}
             </p>
           </div>
 
@@ -174,7 +177,7 @@ function DashboardHero({
               {/* Progress bar */}
               <div className="mt-4 space-y-2">
                 <div className="flex justify-between text-[11px] sm:text-xs">
-                  <span className="theme-text-muted">Progress</span>
+                  <span className="theme-text-muted">{t("dashboard.progress")}</span>
                   <span className="theme-text-secondary font-medium">{getPercentage(card.value)}%</span>
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">

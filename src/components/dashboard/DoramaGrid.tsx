@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { FiPlus, FiFilm, FiGrid, FiList, FiFilter, FiHeart } from "react-icons/fi";
+import { useTranslation } from "react-i18next";
 import type { Dorama } from "../../types/types";
 import DoramaCard from "./DoramaCard";
 import { DoramaGridSkeleton } from "./DashboardSkeletons";
@@ -29,6 +30,8 @@ function DoramaGrid({
   onToggleFavorite,
   isLoading = false,
 }: DoramaGridProps) {
+  const { t } = useTranslation();
+
   if (isLoading) {
     return <DoramaGridSkeleton />;
   }
@@ -74,17 +77,17 @@ function DoramaGrid({
           <div className="space-y-2">
             <h3 className={`theme-text font-bold ${isFavoritesView ? "text-[2.4rem] tracking-tight" : "text-2xl"}`}>
               {isFavoritesView
-                ? "No Favorites Yet"
+                ? t("grid.noFavoritesYet")
                 : selectedId
-                  ? "No Results Found"
-                  : "Your Collection is Empty"}
+                  ? t("grid.noResultsFound")
+                  : t("grid.collectionEmpty")}
             </h3>
             <p className={`mx-auto max-w-md ${isFavoritesView ? "theme-text-secondary text-[15px] leading-8" : "theme-text-muted"}`}>
               {isFavoritesView
-                ? "Save doramas to favorites with the heart icon, and they will appear here instantly."
+                ? t("grid.noFavoritesText")
                 : selectedId
-                  ? "No doramas match your current search or filter criteria. Try adjusting your filters."
-                  : "Start building your K-Drama journey by adding your first dorama to the collection!"}
+                  ? t("grid.noResultsText")
+                  : t("grid.collectionEmptyText")}
             </p>
           </div>
           
@@ -96,7 +99,7 @@ function DoramaGrid({
                 className="theme-soft theme-text-secondary inline-flex items-center gap-2 rounded-xl border px-5 py-3 text-sm font-semibold transition-all duration-300 hover:bg-white/10 hover:text-[var(--text-primary)]"
               >
                 <FiFilter className="w-4 h-4" />
-                Clear Filters
+                {t("grid.clearFilters")}
               </motion.button>
             ) : (
               <motion.button
@@ -111,7 +114,7 @@ function DoramaGrid({
                 }`}
               >
                 <FiPlus className="w-4 h-4" />
-                Add First Dorama
+                {t("grid.addFirstDorama")}
               </motion.button>
             )}
           </div>
@@ -124,19 +127,19 @@ function DoramaGrid({
               transition={{ delay: 0.3 }}
               className="theme-soft mx-auto max-w-md rounded-2xl border p-4"
             >
-              <p className="theme-text-subtle mb-2 text-xs font-medium uppercase tracking-wider">Quick Tips</p>
+              <p className="theme-text-subtle mb-2 text-xs font-medium uppercase tracking-wider">{t("grid.quickTips")}</p>
               <ul className="theme-text-muted space-y-1.5 text-sm">
                 <li className="flex items-center gap-2">
                   <span className="h-1 w-1 rounded-full bg-violet-400" />
-                  Click "Add New Dorama" to start
+                  {t("grid.quickTipOne")}
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="h-1 w-1 rounded-full bg-violet-400" />
-                  Add posters, ratings, and notes
+                  {t("grid.quickTipTwo")}
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="h-1 w-1 rounded-full bg-violet-400" />
-                  Track your watching progress
+                  {t("grid.quickTipThree")}
                 </li>
               </ul>
             </motion.div>
@@ -157,7 +160,7 @@ function DoramaGrid({
         <div className="theme-text-muted flex items-center gap-2 text-sm">
           <FiGrid className="w-4 h-4 text-violet-400" />
           <span className="theme-text font-medium">{totalDoramas}</span>
-          <span>total</span>
+          <span>{t("grid.total")}</span>
         </div>
         
         <div className="hidden h-6 w-px bg-white/10 sm:block" />
@@ -165,25 +168,25 @@ function DoramaGrid({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs sm:text-sm">
           <span className="theme-text-secondary flex items-center gap-1.5">
             <span className="inline-block h-2 w-2 rounded-full bg-emerald-400" />
-            {completedCount} completed
+            {t("grid.completedCount", { count: completedCount })}
           </span>
           <span className="theme-text-secondary flex items-center gap-1.5">
             <span className="inline-block h-2 w-2 rounded-full bg-blue-400" />
-            {watchingCount} watching
+            {t("grid.watchingCount", { count: watchingCount })}
           </span>
           <span className="theme-text-secondary flex items-center gap-1.5">
             <span className="inline-block h-2 w-2 rounded-full bg-amber-400" />
-            {planCount} planned
+            {t("grid.plannedCount", { count: planCount })}
           </span>
           <span className="theme-text-secondary flex items-center gap-1.5">
             <FiHeart className="w-3.5 h-3.5 text-rose-400" />
-            {favoritesCount} favorites
+            {t("grid.favoritesCount", { count: favoritesCount })}
           </span>
         </div>
         
         <div className="theme-text-subtle ml-auto hidden items-center gap-2 text-xs sm:flex">
           <FiList className="w-3 h-3" />
-          <span>{doramas.length} items</span>
+          <span>{t("grid.itemsCount", { count: doramas.length })}</span>
         </div>
       </motion.div>
 
@@ -228,28 +231,28 @@ function DoramaGrid({
         className="theme-soft theme-text-subtle flex flex-col gap-3 rounded-2xl border p-3 text-xs sm:flex-row sm:items-center sm:justify-between sm:p-4"
       >
         <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-          <span>Showing <span className="theme-text font-medium">{doramas.length}</span> doramas</span>
+          <span>{t("grid.showing", { count: doramas.length })}</span>
           <span className="hidden sm:inline opacity-30">|</span>
           <span className="flex items-center gap-1">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            {completedCount} completed
+            {t("grid.completedCount", { count: completedCount })}
           </span>
           <span className="flex items-center gap-1">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-blue-400" />
-            {watchingCount} watching
+            {t("grid.watchingCount", { count: watchingCount })}
           </span>
           <span className="flex items-center gap-1">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-400" />
-            {planCount} planned
+            {t("grid.plannedCount", { count: planCount })}
           </span>
           <span className="flex items-center gap-1">
             <FiHeart className="w-3 h-3 text-rose-400" />
-            {favoritesCount} favorites
+            {t("grid.favoritesCount", { count: favoritesCount })}
           </span>
         </div>
         
         <div className="flex items-center gap-2">
-          <span className="opacity-50">Updated</span>
+          <span className="opacity-50">{t("grid.updated")}</span>
           <span className="theme-text">{new Date().toLocaleDateString()}</span>
         </div>
       </motion.div>

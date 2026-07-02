@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { 
   FiCalendar, 
   FiStar, 
@@ -15,7 +16,7 @@ import {
   FiAward
 } from "react-icons/fi";
 import type { Dorama } from "../../types/types";
-import { STATUS_META, formatDate, formatRating, getInitials } from "./dashboardUtils";
+import { STATUS_META, formatDate, formatRating, getInitials, getStatusLabel } from "./dashboardUtils";
 import { SpotlightPanelSkeleton } from "./DashboardSkeletons";
 
 interface SpotlightPanelProps {
@@ -31,6 +32,7 @@ function SpotlightPanel({
   onToggleFavorite,
   isLoading = false,
 }: SpotlightPanelProps) {
+  const { t, i18n } = useTranslation();
   if (isLoading) {
     return <SpotlightPanelSkeleton />;
   }
@@ -66,13 +68,13 @@ function SpotlightPanel({
             <FiBookOpen className="w-12 h-12 text-violet-400" />
           </motion.div>
           
-          <h3 className="theme-text text-2xl font-bold">No Dorama Selected</h3>
+          <h3 className="theme-text text-2xl font-bold">{t("spotlight.noSelection")}</h3>
           <p className="theme-text-muted max-w-md mx-auto">
-            Select a dorama from your collection to see detailed information, your review, and statistics.
+            {t("spotlight.noSelectionText")}
           </p>
           <div className="theme-text-subtle flex items-center justify-center gap-2 text-sm">
             <FiInfo className="w-4 h-4" />
-            <span>Click on any dorama card to get started</span>
+            <span>{t("spotlight.getStarted")}</span>
           </div>
         </div>
       </motion.section>
@@ -91,10 +93,10 @@ function SpotlightPanel({
   };
 
   const stats = [
-    { label: "Rating", value: formatRating(dorama.rating), icon: FiStar, color: "text-amber-400" },
-    { label: "Watched", value: `${dorama.watched_count}x`, icon: FiEye, color: "text-sky-400" },
-    { label: "Year", value: dorama.year || "N/A", icon: FiCalendar, color: "text-emerald-400" },
-    { label: "Status", value: statusMeta.label, icon: FiAward, color: "text-violet-400" },
+    { label: t("common.rating"), value: formatRating(dorama.rating), icon: FiStar, color: "text-amber-400" },
+    { label: t("common.watched"), value: `${dorama.watched_count}x`, icon: FiEye, color: "text-sky-400" },
+    { label: t("common.year"), value: dorama.year || t("common.notAvailable"), icon: FiCalendar, color: "text-emerald-400" },
+    { label: t("common.status"), value: getStatusLabel(dorama.status, t), icon: FiAward, color: "text-violet-400" },
   ];
 
   return (
@@ -122,19 +124,19 @@ function SpotlightPanel({
             <FiTrendingUp className="text-white w-4 h-4" />
           </div>
           <div>
-            <h3 className="theme-text-secondary text-sm font-semibold">Spotlight</h3>
-            <p className="theme-text-subtle text-xs">Detailed view of selected dorama</p>
+            <h3 className="theme-text-secondary text-sm font-semibold">{t("spotlight.spotlight")}</h3>
+            <p className="theme-text-subtle text-xs">{t("spotlight.spotlightSubtitle")}</p>
           </div>
           <motion.span 
             animate={{ scale: [1, 1.05, 1], opacity: [0.7, 1, 0.7] }}
             transition={{ duration: 2, repeat: Infinity }}
-            className="ml-auto hidden items-center gap-1.5 rounded-full border border-violet-400/20 bg-violet-500/10 px-3 py-1 text-xs font-semibold text-violet-300 sm:inline-flex"
+            className="ml-auto hidden items-center gap-1.5 rounded-full border border-violet-400/20 bg-violet-500/10 px-3 py-1 text-xs font-semibold text-violet-600 dark:text-violet-500 sm:inline-flex"
           >
             <span className="relative flex h-1.5 w-1.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-violet-400" />
             </span>
-            Live
+            {t("sidebar.live")}
           </motion.span>
         </motion.div>
 
@@ -176,7 +178,7 @@ function SpotlightPanel({
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold backdrop-blur-md ${statusMeta.chipClassName}`}
               >
                 {getStatusIcon()}
-                {statusMeta.label}
+                {getStatusLabel(dorama.status, t)}
               </motion.span>
             </div>
 
@@ -184,10 +186,10 @@ function SpotlightPanel({
             <div className="absolute bottom-4 right-4">
               <motion.div 
                 whileHover={{ scale: 1.1 }}
-                className="flex items-center gap-1.5 rounded-full border border-amber-400/20 bg-[rgba(255,255,255,0.82)] px-3 py-1.5 backdrop-blur-md dark:bg-black/60"
+                className="flex items-center gap-1.5 rounded-full border border-amber-400/20 bg-[rgba(255,255,255,0.92)] px-3 py-1.5 backdrop-blur-md dark:bg-black/60"
               >
                 <FiStar className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-                <span className="text-sm font-bold text-amber-300">{formatRating(dorama.rating)}</span>
+                <span className="text-sm font-bold text-amber-700 dark:text-amber-300">{formatRating(dorama.rating)}</span>
               </motion.div>
             </div>
 
@@ -216,16 +218,16 @@ function SpotlightPanel({
                   onClick={() => onToggleFavorite?.(dorama.id)}
                   className={`w-full shrink-0 rounded-full border px-3 py-2 transition-all duration-300 sm:w-auto ${
                     isFavorite
-                      ? "border-rose-400/40 bg-rose-500/15 text-rose-200 shadow-lg shadow-rose-500/20"
+                      ? "border-rose-400/40 bg-rose-500/15 text-rose-700 shadow-lg shadow-rose-500/20 dark:text-rose-200"
                       : "theme-soft theme-text-secondary hover:border-rose-400/30 hover:bg-rose-500/10 hover:text-rose-500"
                   }`}
-                  aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
-                  title={isFavorite ? "Remove from favorites" : "Add to favorites"}
+                  aria-label={isFavorite ? t("card.removeFavorite") : t("card.addFavorite")}
+                  title={isFavorite ? t("card.removeFavorite") : t("card.addFavorite")}
                 >
                   <span className="flex items-center justify-center gap-2">
                     <FiHeart className={`w-5 h-5 ${isFavorite ? "fill-current" : ""}`} />
                     <span className="text-sm font-medium">
-                      {isFavorite ? "Favorite" : "Add Favorite"}
+                      {isFavorite ? t("card.favorite") : t("card.addFavorite")}
                     </span>
                   </span>
                 </motion.button>
@@ -275,14 +277,14 @@ function SpotlightPanel({
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500/20 to-purple-600/20">
                   <FiMessageSquare className="w-4 h-4 text-violet-400" />
                 </div>
-                <h3 className="theme-text text-sm font-semibold">My Review</h3>
+                <h3 className="theme-text text-sm font-semibold">{t("spotlight.myReview")}</h3>
                 {dorama.note && (
-                  <span className="theme-text-subtle ml-auto text-xs">Updated recently</span>
+                  <span className="theme-text-subtle ml-auto text-xs">{t("spotlight.updatedRecently")}</span>
                 )}
               </div>
               <p className="theme-text-muted text-sm leading-relaxed">
                 {dorama.note || 
-                  <span className="theme-text-subtle italic">No review yet. Use the edit panel to add your personal thoughts and feelings about this dorama.</span>}
+                  <span className="theme-text-subtle italic">{t("spotlight.reviewPlaceholder")}</span>}
               </p>
             </motion.div>
 
@@ -296,31 +298,31 @@ function SpotlightPanel({
               <div className="theme-soft rounded-xl border p-4 transition-all duration-300">
                 <div className="theme-text-muted flex items-center gap-2 text-xs">
                   <FiClock className="w-3 h-3" />
-                  Last Updated
+                  {t("spotlight.lastUpdated")}
                 </div>
-                <p className="theme-text mt-1 text-sm font-medium">{formatDate(dorama.updated_at)}</p>
+                <p className="theme-text mt-1 text-sm font-medium">{formatDate(dorama.updated_at, i18n.language)}</p>
               </div>
               <div className="theme-soft rounded-xl border p-4 transition-all duration-300">
                 <div className="theme-text-muted flex items-center gap-2 text-xs">
                   <FiCalendar className="w-3 h-3" />
-                  Created
+                  {t("spotlight.created")}
                 </div>
-                <p className="theme-text mt-1 text-sm font-medium">{formatDate(dorama.created_at)}</p>
+                <p className="theme-text mt-1 text-sm font-medium">{formatDate(dorama.created_at, i18n.language)}</p>
               </div>
               <div className="theme-soft rounded-xl border p-4 transition-all duration-300">
                 <div className="theme-text-muted flex items-center gap-2 text-xs">
                   <FiInfo className="w-3 h-3" />
-                  Status
+                  {t("common.status")}
                 </div>
-                <p className="theme-text mt-1 text-sm font-medium">{statusMeta.label}</p>
+                <p className="theme-text mt-1 text-sm font-medium">{getStatusLabel(dorama.status, t)}</p>
               </div>
               <div className="theme-soft rounded-xl border p-4 transition-all duration-300">
                 <div className="theme-text-muted flex items-center gap-2 text-xs">
                   <FiHeart className="w-3 h-3 text-rose-400" />
-                  Favorite Status
+                  {t("spotlight.favoriteStatus")}
                 </div>
                 <p className={`mt-1 text-sm font-medium ${isFavorite ? "text-rose-500 dark:text-rose-300" : "theme-text-secondary"}`}>
-                  {isFavorite ? "Saved in favorites" : "Not in favorites yet"}
+                  {isFavorite ? t("spotlight.savedInFavorites") : t("spotlight.notInFavorites")}
                 </p>
               </div>
             </motion.div>
