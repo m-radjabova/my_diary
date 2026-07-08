@@ -159,6 +159,8 @@ const ru = {
     favorites: "в избранном",
     favoritesCount: "В избранном: {{count}}",
     itemsCount: "{{count}} элементов",
+    cardView: "Карточки",
+    listView: "Список",
     showing: "Показано дорам: {{count}}",
     updated: "Обновлено",
   },

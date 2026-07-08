@@ -159,6 +159,8 @@ const en = {
     favorites: "favorites",
     favoritesCount: "{{count}} favorites",
     itemsCount: "{{count}} items",
+    cardView: "Cards",
+    listView: "List",
     showing: "Showing {{count}} doramas",
     updated: "Updated",
   },

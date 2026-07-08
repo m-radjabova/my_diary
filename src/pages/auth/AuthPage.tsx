@@ -4,16 +4,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { 
   FiArrowRight, 
-  FiCheckCircle, 
-  FiPlayCircle, 
-  FiStar,
   FiMail,
   FiLock,
   FiUser,
   FiEye,
   FiEyeOff,
-  FiShield,
-  FiBookOpen
+  FiShield
 } from "react-icons/fi";
 import { getErrorMessage, loginUser, registerUser } from "../../api/auth";
 import DecorativeSymbols, { type DecorativeSymbolItem } from "../../components/DecorativeSymbols";
@@ -23,9 +19,6 @@ import useContextPro from "../../hooks/useContextPro";
 
 const inputClassName =
   "theme-input w-full rounded-xl border px-4 py-3.5 text-sm outline-none transition-all duration-300 focus:border-violet-400/50 focus:shadow-lg focus:shadow-violet-500/10";
-
-const infoCardClassName =
-  "theme-soft rounded-2xl border p-5 transition-all duration-300 hover:shadow-lg";
 
 const authSymbols: DecorativeSymbolItem[] = [
   { emoji: "♥", x: "48%", y: "4%", delay: "0.8s", size: 14, opacity: 0.55 },
@@ -71,7 +64,7 @@ function AuthPage() {
 
       <DecorativeSymbols items={authSymbols} />
       
-      <div className="relative mx-auto grid min-h-[calc(100vh-4rem)] w-full max-w-[1320px] items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="relative mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[1320px] items-center justify-center">
         <div className="absolute right-0 top-0 z-20">
           <div className="flex items-center gap-2">
             <LanguageSwitcher compact />
@@ -79,89 +72,12 @@ function AuthPage() {
           </div>
         </div>
 
-        {/* Left Section - Branding */}
-        <motion.section
-          initial={{ opacity: 0, x: -30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6 }}
-          className="theme-panel-strong relative hidden rounded-3xl border p-10 backdrop-blur-xl sm:p-12 lg:block"
-        >
-          {/* Inner decoration */}
-          <div className="absolute -top-20 -right-20 h-60 w-60 rounded-full bg-violet-500/10 blur-3xl" />
-          <div className="absolute -bottom-20 -left-20 h-60 w-60 rounded-full bg-blue-500/10 blur-3xl" />
-
-          <div className="relative">
-            {/* Logo */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2 }}
-              className="inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-500/10 px-4 py-2 text-xs font-semibold text-violet-500 dark:text-violet-300"
-            >
-              <FiBookOpen className="w-4 h-4" />
-              {t("common.appName")}
-            </motion.div>
-
-            <motion.h1 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="theme-text mt-6 max-w-[12ch] font-serif text-5xl font-bold leading-tight tracking-tight sm:text-6xl lg:text-7xl"
-            >
-              <span className="bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-                {t("auth.keepEvery")}
-              </span>
-              <br />
-              <span className="theme-text">{t("auth.favoriteDrama")}</span>
-              <br />
-              <span className="bg-gradient-to-r from-violet-400 to-purple-400 bg-clip-text text-transparent">
-                {t("auth.inOnePlace")}
-              </span>
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="theme-text-muted mt-6 max-w-2xl text-base leading-relaxed"
-            >
-              {t("auth.heroDescription")}
-            </motion.p>
-
-            {/* Feature Cards */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-              className="mt-8 grid gap-4 sm:grid-cols-3"
-            >
-              <div className={`${infoCardClassName} group border-violet-400/25 bg-violet-500/10 hover:border-violet-400/45 hover:bg-violet-500/16 hover:shadow-violet-500/10`}>
-                <FiCheckCircle className="text-2xl text-violet-400 group-hover:scale-110 transition-transform duration-300" />
-                <p className="theme-text mt-4 text-lg font-semibold">{t("auth.watchedTracking")}</p>
-                <p className="theme-text-muted mt-2 text-sm leading-relaxed">{t("auth.watchedTrackingDesc")}</p>
-              </div>
-
-              <div className={`${infoCardClassName} group border-sky-400/25 bg-sky-500/10 hover:border-sky-400/45 hover:bg-sky-500/16 hover:shadow-sky-500/10`}>
-                <FiPlayCircle className="text-2xl text-sky-400 group-hover:scale-110 transition-transform duration-300" />
-                <p className="theme-text mt-4 text-lg font-semibold">{t("auth.liveStatuses")}</p>
-                <p className="theme-text-muted mt-2 text-sm leading-relaxed">{t("auth.liveStatusesDesc")}</p>
-              </div>
-
-              <div className={`${infoCardClassName} group border-amber-400/25 bg-amber-500/10 hover:border-amber-400/45 hover:bg-amber-500/16 hover:shadow-amber-500/10`}>
-                <FiStar className="text-2xl text-amber-400 group-hover:scale-110 transition-transform duration-300" />
-                <p className="theme-text mt-4 text-lg font-semibold">{t("auth.ratingsNotes")}</p>
-                <p className="theme-text-muted mt-2 text-sm leading-relaxed">{t("auth.ratingsNotesDesc")}</p>
-              </div>
-            </motion.div>
-          </div>
-        </motion.section>
-
         {/* Right Section - Auth Form */}
         <motion.form
-          initial={{ opacity: 0, x: 30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="theme-panel-strong relative mx-auto w-full max-w-xl rounded-3xl border p-6 backdrop-blur-xl sm:p-8 lg:max-w-none"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.1 }}
+          className="theme-panel-strong relative mx-auto w-full max-w-xl rounded-3xl border p-6 backdrop-blur-xl sm:p-8"
           onSubmit={(event) => {
             event.preventDefault();
             authMutation.mutate();
